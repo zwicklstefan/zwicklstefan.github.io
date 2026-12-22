@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tastatur-Klavier & Gitarre (QWERTZ • 5 Oktaven)</title>
+    <link rel="stylesheet" href="assets/tailwind.css">
+    <link href="assets/fonts.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .piano-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .piano-scroll::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 9999px;
+        }
+        .piano-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        .piano-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .white-key {
+            transition: transform 0.05s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+        }
+        .is-wrong {
+            outline: 2px solid #ef4444;
+            outline-offset: -2px;
+            background-color: rgba(239, 68, 68, 0.35) !important;
+        }
+        .white-key.is-pressed {
+            transform: translateY(3px);
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35) !important;
+        }
+        .black-key {
+            transition: transform 0.05s ease, box-shadow 0.08s ease, background-color 0.08s ease;
+        }
+        .black-key.is-pressed {
+            transform: translateY(3px);
+        }
+        .qwertz-cap {
+            transition: transform 0.06s ease, box-shadow 0.08s ease, border-color 0.08s ease, background 0.12s ease;
+            box-shadow:
+                0 4px 0 #020617,
+                0 6px 10px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+        }
+        .qwertz-cap:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 5px 0 #020617,
+                0 8px 16px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+        .qwertz-cap.is-pressed {
+            transform: translateY(3px) scale(0.985) !important;
+            box-shadow:
+                0 1px 0 #020617,
+                inset 0 3px 8px rgba(0, 0, 0, 0.75) !important;
+        }
+        .qwertz-cap.shift-held-mode {
+            border-color: rgba(217, 70, 239, 0.85) !important;
+            background: linear-gradient(180deg, rgba(112, 26, 117, 0.55), rgba(24, 16, 42, 0.96)) !important;
+        }
+        .qwertz-modifier {
+            box-shadow:
+                0 4px 0 #020617,
+                inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+            50% { box-shadow: 0 0 18px 4px rgba(250, 204, 21, 0.55); }
+        }
+        .target-glow {
+            animation: pulseGlow 1.15s infinite;
+        }
+        .hand-divider-left {
+            position: relative;
+            margin-right: 14px !important;
+        }
+        .hand-divider-left::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 10%;
+            height: 80%;
+            width: 2.5px;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.75), rgba(6, 182, 212, 0.75));
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#080c16] text-slate-100">
+
+    <!-- 1. KOMPAKTER STUDIO-HEADER (Instrument & Klangcharakter) -->
+    <header class="bg-slate-900/95 border-b border-slate-800/90 px-3 sm:px-6 py-2.5 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Marken-Logo & Haupt-Instrument -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20">
+                        🎹
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">QWERTZ Studio</h1>
+                        <p class="text-[11px] text-slate-400 leading-none">Interaktives 5-Oktaven-Klavier & Gitarren-Rig</p>
+                    </div>
+                </div>
+
+                <!-- Instrument-Wahl (Segmented Control) -->
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 shadow-inner">
+                    <button id="inst-piano-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition">
+                        🎹 Klavier
+                    </button>
+                    <button id="inst-guitar-btn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                        🎸 Gitarre
+                    </button>
+                </div>
+
+                <!-- Kontextabhängige Gitarren-Rig-Leiste (nur bei Gitarre sichtbar) -->
+                <div id="guitar-controls-bar" class="hidden flex flex-wrap items-center gap-2 bg-amber-950/30 px-3 py-1 rounded-xl border border-amber-500/30">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-amber-300">Layout:</span>
+                        <select id="guitar-layout-select" title="Wähle zwischen bequemem 10-Finger-Layout ohne Shift oder klassischem 6-Saiten-Layout" class="bg-slate-900 text-xs text-emerald-300 font-bold rounded-lg px-2 py-1 border border-emerald-500/40 focus:outline-none">
+                            <option value="tenFinger">🖐️ 10-Finger Easy (Ohne Shift)</option>
+                            <option value="fretboard">🎼 6-Saiten Reihen</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-amber-300">Tuning:</span>
+                        <select id="guitar-tuning-select" class="bg-slate-900 text-xs text-slate-100 font-semibold rounded-lg px-2 py-1 border border-slate-700 focus:outline-none">
+                            <option value="standard">Standard (E-A-D-G-H-e)</option>
+                            <option value="dropD">Drop-D (D-A-D-G-H-e)</option>
+                            <option value="ebStandard">Eb-Standard (½ Ton tiefer)</option>
+                            <option value="dStandard">D-Standard (1 Ton tiefer)</option>
+                        </select>
+                    </div>
+                    <button id="distortion-toggle-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-orange-500 transition">
+                        🔥 Distortion: AUS
+                    </button>
+                </div>
+            </div>
+
+            <!-- Klang-Engine & Studio-Effekte -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-slate-950/80 px-2.5 py-1 rounded-xl border border-slate-800">
+                    <span class="text-[11px] text-slate-400 font-semibold hidden sm:inline">Sound:</span>
+                    <select id="sound-preset-select" class="bg-transparent text-xs text-slate-100 font-bold focus:outline-none cursor-pointer">
+                        <option value="piano" class="bg-slate-900">🎹 Konzertflügel (3-Saiten-Chor)</option>
+                        <option value="epiano" class="bg-slate-900">✨ E-Piano (Rhodes Warm)</option>
+                        <option value="musicbox" class="bg-slate-900">🎶 Spieluhr (Celesta)</option>
+                        <option value="synth" class="bg-slate-900">🎛️ Analog-Synth</option>
+                        <option value="acoustic_guitar" class="bg-slate-900">🎸 Akustik-Gitarre (Stahlsaiten)</option>
+                        <option value="electric_guitar" class="bg-slate-900">⚡ E-Gitarre (Clean Amp)</option>
+                        <option value="distortion_guitar" class="bg-slate-900">🔥 E-Gitarre (High-Gain Distortion)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+                    <button id="sustain-toggle-btn" title="Shortcut: rechte Strg-Taste" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 transition">
+                        🦶 Sustain: AN
+                    </button>
+                    <button id="reverb-toggle-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 transition">
+                        🏛️ Hall: AN
+                    </button>
+                </div>
+
+                <div class="flex items-center bg-slate-950/80 rounded-xl border border-slate-800 px-1.5 py-1 gap-1">
+                    <button id="oct-down-btn" title="Shortcut: F1" class="px-2 py-0.5 text-xs font-bold text-slate-300 hover:bg-slate-800 rounded-lg">−1</button>
+                    <span id="octave-label" class="text-xs font-bold mono text-amber-300 px-1">Okt: 0</span>
+                    <button id="oct-up-btn" title="Shortcut: F2" class="px-2 py-0.5 text-xs font-bold text-slate-300 hover:bg-slate-800 rounded-lg">+1</button>
+                </div>
+
+                <button id="sound-test-btn" title="Kurzen Akkord/Arpeggio anhören" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    🔊 Test
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HAUPTBEREICH -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
+
+        <!-- 2. SONG- & TRANSPORT-DECK -->
+        <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2.5 shadow-lg">
+            <!-- Links: 3 Klar getrennte Arbeitsmodi -->
+            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button id="mode-practice-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition">
+                    🎯 Üben
+                </button>
+                <button id="mode-rhythm-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                    ⚡ Rhythmus
+                </button>
+                <button id="mode-free-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+                    🎙️ Frei & Aufnahme
+                </button>
+            </div>
+
+            <!-- Mitte: Song-Bibliothek + 2-Hand-Schalter -->
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px] justify-center sm:justify-start">
+                <div class="flex items-center gap-1.5 flex-1 max-w-[380px]">
+                    <select id="song-select" class="w-full bg-slate-950 text-xs sm:text-sm text-white font-semibold rounded-xl px-3 py-1.5 border border-slate-700 focus:outline-none focus:border-indigo-500">
+                    </select>
+                    <button id="delete-custom-song-btn" title="Eigenes Lied löschen" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 transition">
+                        🗑️
+                    </button>
+                </div>
+
+                <button id="two-hand-toggle-btn" title="Verteilt Akkorde automatisch auf linke und rechte Hand" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-indigo-500 transition">
+                    👐 2-Hand: AUS
+                </button>
+
+                <button id="open-import-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                    ➕ Eigene Noten
+                </button>
+            </div>
+
+            <!-- Rechts: Transport & Tempo -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center bg-slate-950 rounded-xl border border-slate-800 px-1.5 py-1 gap-1">
+                    <button id="bpm-down-btn" class="px-2 py-0.5 text-xs font-bold text-slate-300 hover:bg-slate-800 rounded-lg">−</button>
+                    <span id="bpm-label" class="text-xs font-bold mono text-cyan-300 px-1.5">104 BPM</span>
+                    <button id="bpm-up-btn" class="px-2 py-0.5 text-xs font-bold text-slate-300 hover:bg-slate-800 rounded-lg">+</button>
+                    <button id="metronome-toggle-btn" class="ml-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">
+                        ⏱️ Takt
+                    </button>
+                </div>
+
+                <button id="demo-play-btn" title="Shortcut: Leertaste" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition">
+                    ▶️ Vorspielen
+                </button>
+
+                <button id="reset-song-btn" title="Lied von vorne beginnen" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    ↺
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. AKTIVER LERN- & SPIEL-FOKUS -->
+        <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg">
+            <!-- A) Übungs-Modus mit Hero-Zielkarte & Fortschrittsbalken -->
+            <div id="practice-panel" class="flex flex-col gap-3">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                    <!-- Song-Info & Fortschritt (5 Spalten) -->
+                    <div class="lg:col-span-5 flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="song-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Anfänger</span>
+                            <h2 id="song-title-display" class="text-base sm:text-lg font-extrabold text-white tracking-tight">Hänschen klein</h2>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div id="song-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+                            </div>
+                            <span id="song-progress-text" class="text-xs mono font-bold text-slate-400 shrink-0">1 / 28</span>
+                        </div>
+                    </div>
+
+                    <!-- Hero-Zielanzeige: Nächste Taste & Hand-Zuordnung (7 Spalten) -->
+                    <div id="next-target-hint" class="lg:col-span-7 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-amber-500/15 via-slate-950 to-indigo-500/15 border border-amber-500/35 px-4 py-2.5 rounded-2xl">
+                        <div class="flex items-center gap-3">
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300/80">Jetzt drücken</span>
+                                <div id="target-key-badge" class="mono text-lg sm:text-xl font-black text-amber-300 leading-tight">G</div>
+                            </div>
+                            <div class="h-8 w-px bg-slate-800"></div>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Ton & Finger</span>
+                                <span id="target-note-badge" class="text-xs sm:text-sm font-bold text-slate-100">G4 • Li. Zeigefinger</span>
+                            </div>
+                        </div>
+                        <div id="target-hand-pills" class="flex items-center gap-1.5">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notenblatt-Streifen -->
+                <div id="notation-strip" class="flex flex-wrap items-center gap-1.5 max-h-[115px] overflow-y-auto p-2.5 bg-slate-950/90 rounded-xl border border-slate-800/90">
+                </div>
+            </div>
+
+            <!-- B) Rhythmus-Highway -->
+            <div id="rhythm-panel" class="hidden flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <button id="rhythm-start-btn" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition">
+                            ⚡ Rhythmus-Run starten
+                        </button>
+                        <span id="rhythm-score-display" class="text-xs sm:text-sm font-bold mono text-cyan-300">Punkte: 0 • Combo: 0x</span>
+                    </div>
+                    <span id="rhythm-feedback" class="text-xs sm:text-sm font-bold text-amber-300">Drücke die leuchtenden Tasten exakt auf der gelben Ziellinie!</span>
+                </div>
+                <div class="w-full h-[155px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden relative">
+                    <canvas id="rhythm-canvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- C) Freier Modus & Live-Recorder -->
+            <div id="free-panel" class="hidden flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="free-live-note" class="px-3 py-1 rounded-xl text-xs sm:text-sm font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">Ton: Bereit</span>
+                        <span id="free-live-key" class="mono px-2.5 py-1 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-amber-300 border border-slate-700">–</span>
+                        <span id="free-live-finger" class="text-xs text-slate-400">Spiele frei auf deiner Tastatur!</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="rec-toggle-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition">
+                            ⏺️ Aufnahme starten
+                        </button>
+                        <button id="rec-preview-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow transition">
+                            ▶️ Anhören
+                        </button>
+                        <button id="rec-clear-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+                            Leeren
+                        </button>
+                        <button id="rec-save-song-btn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+                            💾 Als Lied speichern
+                        </button>
+                    </div>
+                </div>
+                <textarea id="recorded-notation-output" rows="2" placeholder="Hier erscheint deine aufgenommene QWERTZ-Notation (z. B. A S D F [YG] ...)..." class="w-full bg-slate-950 text-xs sm:text-sm mono text-emerald-300 rounded-xl p-2.5 border border-slate-800 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+        </section>
+
+        <!-- 4. INTERAKTIVES INSTRUMENT (61-TASTEN-KLAVIATUR ODER GITARRENGRIFFBRETT) -->
+        <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3 shadow-lg flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <div id="instrument-view-title" class="font-bold text-slate-200">
+                    🎹 5-Oktaven-Klaviatur (C2 bis C7 • 61 Tasten)
+                </div>
+                <!-- Kompakte 10-Finger Farblegende -->
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>Li. Kl.</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span>Li. Ring</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>Li. Mittel</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>Li. Zeige</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-500 inline-block"></span>Re. Zeige</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500 inline-block"></span>Re. Mittel</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-violet-500 inline-block"></span>Re. Ring</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-fuchsia-500 inline-block"></span>Re. Kl.</span>
+                </div>
+            </div>
+
+            <!-- Piano Container -->
+            <div id="piano-container" class="piano-scroll overflow-x-auto pb-1.5">
+                <div id="piano-keys-wrapper" class="relative h-[168px] sm:h-[188px] min-w-[1160px] bg-slate-950 rounded-xl p-1.5 border border-slate-800 flex">
+                </div>
+            </div>
+
+            <!-- Gitarren-Griffbrett Container -->
+            <div id="guitar-container" class="hidden overflow-x-auto pb-1">
+                <div id="guitar-fretboard-wrapper" class="min-w-[920px] bg-gradient-to-b from-amber-950/60 via-stone-900 to-amber-950/60 rounded-xl p-2.5 border border-amber-800/40 flex flex-col gap-1.5">
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. EINKLAPPBARE QWERTZ-TASTATURKARTE MIT HAND-TRENNLINIE -->
+        <section class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="font-extrabold text-slate-100 text-xs">⌨️ Echte ISO-QWERTZ Studio-Tastatur</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">👈 Linke Hand (F = Fühlpunkt)</span>
+                    <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">👉 Rechte Hand (J = Fühlpunkt)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="hidden md:inline text-slate-400">Halte <kbd class="px-1.5 py-0.5 bg-fuchsia-950/80 text-fuchsia-300 border border-fuchsia-700/40 rounded font-mono">⇧ Shift</kbd> für lila Töne • <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Leertaste</kbd> Vorspielen</span>
+                    <button id="toggle-qwertz-map-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                        ▾ Ausblenden
+                    </button>
+                </div>
+            </div>
+            <div id="qwertz-map-wrapper" class="bg-gradient-to-b from-slate-900 via-slate-950 to-[#050811] border-2 border-slate-800 rounded-2xl p-3 sm:p-4 flex flex-col gap-2 overflow-x-auto shadow-2xl">
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal: Eigene QWERTZ-Noten importieren / einfügen -->
+    <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 flex flex-col gap-3 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">➕ Eigenes QWERTZ-Lied speichern</h3>
+                <button id="close-import-btn" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+            </div>
+            <p class="text-xs text-slate-400">
+                Gib Einzeltasten (<code class="text-amber-300">A S D F</code>), Pausen (<code class="text-amber-300">-</code>), Shift-Tasten (<code class="text-fuchsia-300">⇧Y</code>) oder Akkorde in eckigen Klammern (<code class="text-emerald-300">[YG] [ADG]</code>) ein.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="import-title-input" type="text" placeholder="Liedtitel..." class="sm:col-span-2 bg-slate-950 text-xs sm:text-sm text-white rounded-xl px-3 py-2 border border-slate-700 focus:outline-none">
+                <input id="import-bpm-input" type="number" value="100" min="40" max="240" class="bg-slate-950 text-xs sm:text-sm text-cyan-300 mono rounded-xl px-3 py-2 border border-slate-700 focus:outline-none">
+            </div>
+            <textarea id="import-notation-input" rows="4" placeholder="z. B. A S D F | G - G - | [YG] A G F | D - - -" class="w-full bg-slate-950 text-xs sm:text-sm mono text-amber-200 rounded-xl p-3 border border-slate-700 focus:outline-none"></textarea>
+            <div class="flex justify-end gap-2">
+                <button id="cancel-import-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Abbrechen</button>
+                <button id="save-import-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow">Speichern & Laden</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-Benachrichtigung -->
+    <div id="toast-banner" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-slate-700 shadow-xl">
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 10-FINGER-FARBSYSTEM & FINGER-ZUORDNUNG
+        // =========================================================================
+        const FINGER_COLORS = {
+            L5: { bg: 'bg-rose-500', name: 'Li. Kleiner Finger' },
+            L4: { bg: 'bg-orange-500', name: 'Li. Ringfinger' },
+            L3: { bg: 'bg-amber-400', name: 'Li. Mittelfinger' },
+            L2: { bg: 'bg-emerald-500', name: 'Li. Zeigefinger' },
+            R2: { bg: 'bg-cyan-500', name: 'Re. Zeigefinger' },
+            R3: { bg: 'bg-blue-500', name: 'Re. Mittelfinger' },
+            R4: { bg: 'bg-violet-500', name: 'Re. Ringfinger' },
+            R5: { bg: 'bg-fuchsia-500', name: 'Re. Kleiner Finger' }
+        };
+
+        const QWERTZ_TOUCH_TYPING_FINGER = {
+            '1': 'L5', '⇧1': 'L5', 'Q': 'L5', '⇧Q': 'L5', 'A': 'L5', '⇧A': 'L5', 'Y': 'L5', '⇧Y': 'L5',
+            '2': 'L4', '⇧2': 'L4', 'W': 'L4', '⇧W': 'L4', 'S': 'L4', '⇧S': 'L4', 'X': 'L4', '⇧X': 'L4',
+            '3': 'L3', 'E': 'L3', '⇧E': 'L3', 'D': 'L3', '⇧D': 'L3', 'C': 'L3', '⇧C': 'L3',
+            '4': 'L2', '⇧4': 'L2', '5': 'L2', '⇧5': 'L2', 'R': 'L2', '⇧R': 'L2', 'T': 'L2', '⇧T': 'L2',
+            'F': 'L2', '⇧F': 'L2', 'G': 'L2', '⇧G': 'L2', 'V': 'L2', '⇧V': 'L2', 'B': 'L2', '⇧B': 'L2',
+            '6': 'R2', '⇧6': 'R2', '7': 'R2', 'Z': 'R2', 'U': 'R2', 'H': 'R2', '⇧H': 'R2', 'J': 'R2', '⇧J': 'R2',
+            'N': 'R2', '⇧N': 'R2', 'M': 'R2', '⇧M': 'R2',
+            '8': 'R3', 'I': 'R3', 'K': 'R3', '⇧K': 'R3', ',': 'R3',
+            '9': 'R4', 'O': 'R4', 'L': 'R4', '⇧L': 'R4', '.': 'R4',
+            '0': 'R5', 'ß': 'R5', '´': 'R5', 'P': 'R5', 'Ü': 'R5', '+': 'R5', 'Ö': 'R5', '⇧Ö': 'R5', 'Ä': 'R5', '#': 'R5', '-': 'R5'
+        };
+
+        // =========================================================================
+        // 2. 61 KLAVIERTASTEN (C2 BIS C7 • 5 OKTAVEN) & QWERTZ-MAPPING
+        // =========================================================================
+        const PIANO_RAW_SPEC = [
+            // Oktave 2 (Sub-Bass: 1..7 & Shift-1..6)
+            ['1', 'C2', -33, false, 'L5'], ['⇧1', 'C#2', -32, true, 'L5'],
+            ['2', 'D2', -31, false, 'L4'], ['⇧2', 'D#2', -30, true, 'L4'],
+            ['3', 'E2', -29, false, 'L3'],
+            ['4', 'F2', -28, false, 'L2'], ['⇧4', 'F#2', -27, true, 'L2'],
+            ['5', 'G2', -26, false, 'L2'], ['⇧5', 'G#2', -25, true, 'L2'],
+            ['6', 'A2', -24, false, 'R2'], ['⇧6', 'A#2', -23, true, 'R2'],
+            ['7', 'H2', -22, false, 'R2'],
+
+            // Oktave 3 (Bass: Y..M & 8..´)
+            ['Y', 'C3', -21, false, 'L5'], ['8', 'C#3', -20, true, 'R3'],
+            ['X', 'D3', -19, false, 'L4'], ['9', 'D#3', -18, true, 'R4'],
+            ['C', 'E3', -17, false, 'L3'],
+            ['V', 'F3', -16, false, 'L2'], ['0', 'F#3', -15, true, 'R5'],
+            ['B', 'G3', -14, false, 'L2'], ['ß', 'G#3', -13, true, 'R5'],
+            ['N', 'A3', -12, false, 'R2'], ['´', 'A#3', -11, true, 'R5'],
+            ['M', 'H3', -10, false, 'R2'],
+
+            // Oktave 4 (Mittlere Oktave: Grundreihe A..J & obere Reihe Q..T)
+            ['A', 'C4', -9, false, 'L5'], ['Q', 'C#4', -8, true, 'L5'],
+            ['S', 'D4', -7, false, 'L4'], ['W', 'D#4', -6, true, 'L4'],
+            ['D', 'E4', -5, false, 'L3'],
+            ['F', 'F4', -4, false, 'L2'], ['E', 'F#4', -3, true, 'L3'],
+            ['G', 'G4', -2, false, 'L2'], ['R', 'G#4', -1, true, 'L2'],
+            ['H', 'A4', 0, false, 'R2'], ['T', 'A#4', 1, true, 'L2'],
+            ['J', 'H4', 2, false, 'R2'],
+
+            // Oktave 5 (Diskant: Grundreihe K..# & obere Reihe Z..+)
+            ['K', 'C5', 3, false, 'R3'], ['Z', 'C#5', 4, true, 'R2'],
+            ['L', 'D5', 5, false, 'R4'], ['U', 'D#5', 6, true, 'R2'],
+            ['Ö', 'E5', 7, false, 'R5'],
+            ['Ä', 'F5', 8, false, 'R5'], ['I', 'F#5', 9, true, 'R3'],
+            ['Ü', 'G5', 10, false, 'R5'], ['O', 'G#5', 11, true, 'R4'],
+            ['+', 'A5', 12, false, 'R5'], ['P', 'A#5', 13, true, 'R5'],
+            ['#', 'H5', 14, false, 'R5'],
+
+            // Oktave 6–7 (Hoher Diskant: Shift-Tasten & Komma/Punkt/Bindestrich)
+            ['⇧Y', 'C6', 15, false, 'L5'], ['⇧Q', 'C#6', 16, true, 'L5'],
+            ['⇧X', 'D6', 17, false, 'L4'], ['⇧W', 'D#6', 18, true, 'L4'],
+            ['⇧C', 'E6', 19, false, 'L3'],
+            ['⇧V', 'F6', 20, false, 'L2'], ['⇧E', 'F#6', 21, true, 'L3'],
+            ['⇧B', 'G6', 22, false, 'L2'], ['⇧R', 'G#6', 23, true, 'L2'],
+            ['⇧N', 'A6', 24, false, 'R2'], ['⇧T', 'A#6', 25, true, 'L2'],
+            ['⇧M', 'H6', 26, false, 'R2'],
+            [',', 'C7', 27, false, 'R3']
+        ];
+
+        const PIANO_KEYS = PIANO_RAW_SPEC.map(([key, note, semitone, isBlack, finger]) => ({
+            key,
+            note,
+            semitone,
+            isBlack,
+            finger,
+            fingerName: FINGER_COLORS[finger].name
+        }));
+
+        const PIANO_LOOKUP = {};
+        PIANO_KEYS.forEach(item => {
+            PIANO_LOOKUP[item.key] = item;
+        });
+
+        // =========================================================================
+        // 3. 6-SAITEN-GITARRE (TUNINGS, 10-FINGER EASY & 6-SAITEN-REIHEN)
+        // =========================================================================
+        const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'H'];
+        function semitoneToNoteName(semitone) {
+            const midi = semitone + 69;
+            const noteIdx = ((midi % 12) + 12) % 12;
+            const octave = Math.floor(midi / 12) - 1;
+            return `${NOTE_NAMES_SHARP[noteIdx]}${octave}`;
+        }
+
+        const GUITAR_TUNINGS = {
+            standard: { name: 'Standard E-A-D-G-H-e', openSemitones: [-5, -10, -14, -19, -24, -29] },
+            dropD: { name: 'Drop-D (D-A-D-G-H-e)', openSemitones: [-5, -10, -14, -19, -24, -31] },
+            ebStandard: { name: 'Eb-Standard (½ Ton tiefer)', openSemitones: [-6, -11, -15, -20, -25, -30] },
+            dStandard: { name: 'D-Standard (1 Ton tiefer)', openSemitones: [-7, -12, -16, -21, -26, -31] }
+        };
+
+        const FRETBOARD_LAYOUT_KEYS = [
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'ß', '´'],
+            ['Q', 'W', 'E', 'R', 'T', 'Z', 'U', 'I', 'O', 'P', 'Ü', '+'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ö', 'Ä', '#'],
+            ['Y', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '-', '⇧N', '⇧M'],
+            ['⇧C', '⇧V', '⇧B', '⇧Y', '⇧X', '⇧Q', '⇧W', '⇧E', '⇧R', '⇧T', '⇧1', '⇧2'],
+            ['⇧A', '⇧S', '⇧D', '⇧F', '⇧G', '⇧H', '⇧J', '⇧K', '⇧L', '⇧Ö', '⇧4', '⇧5']
+        ];
+
+        const TEN_FINGER_LAYOUT_KEYS = [
+            ['7', '8', '9', '0', 'ß', '´', ',', '.', '-', '⇧1', '⇧2', '⇧4'],
+            ['Z', 'U', 'I', 'O', 'P', 'Ü', '+', 'Y', 'X', 'C', 'V', 'B'],
+            ['Ö', 'Ä', '#', 'N', 'M', '⇧Q', '⇧W', '⇧E', '⇧R', '⇧T', '⇧5', '⇧6'],
+            ['H', 'J', 'K', 'L', '⇧Y', '⇧X', '⇧C', '⇧V', '⇧B', '⇧N', '⇧M', '⇧K'],
+            ['Q', 'W', 'E', 'R', 'T', '1', '2', '3', '4', '5', '6', '⇧L'],
+            ['A', 'S', 'D', 'F', 'G', '⇧A', '⇧S', '⇧D', '⇧F', '⇧G', '⇧H', '⇧J']
+        ];
+
+        let currentGuitarTuning = 'standard';
+        let currentGuitarLayout = 'tenFinger';
+        let GUITAR_STRINGS = [];
+        let GUITAR_LOOKUP = {};
+        let CANONICAL_GUITAR_LOOKUP = {};
+
+        function rebuildGuitarTables() {
+            const tuning = GUITAR_TUNINGS[currentGuitarTuning] || GUITAR_TUNINGS.standard;
+            const activeKeysMatrix = currentGuitarLayout === 'tenFinger' ? TEN_FINGER_LAYOUT_KEYS : FRETBOARD_LAYOUT_KEYS;
+
+            GUITAR_STRINGS = [];
+            GUITAR_LOOKUP = {};
+            CANONICAL_GUITAR_LOOKUP = {};
+
+            for (let sIdx = 0; sIdx < 6; sIdx++) {
+                const stringNum = sIdx + 1;
+                const openSemi = tuning.openSemitones[sIdx];
+                const frets = [];
+
+                for (let fret = 0; fret < 12; fret++) {
+                    const semi = openSemi + fret;
+                    const noteName = semitoneToNoteName(semi);
+                    const keyChar = activeKeysMatrix[sIdx][fret];
+                    const canonicalKey = FRETBOARD_LAYOUT_KEYS[sIdx][fret];
+                    const finger = QWERTZ_TOUCH_TYPING_FINGER[keyChar] || (fret <= 3 ? 'L2' : 'R2');
+
+                    const entry = {
+                        key: keyChar,
+                        note: noteName,
+                        semitone: semi,
+                        stringNum,
+                        fret,
+                        finger,
+                        fingerName: FINGER_COLORS[finger].name
+                    };
+                    frets.push(entry);
+                    GUITAR_LOOKUP[keyChar] = entry;
+                    CANONICAL_GUITAR_LOOKUP[canonicalKey] = { semitone: semi, note: noteName, stringNum, fret };
+                }
+
+                GUITAR_STRINGS.push({
+                    stringNum,
+                    label: `${stringNum}. ${semitoneToNoteName(openSemi)}`,
+                    frets
+                });
+            }
+        }
+
+        function mapCanonicalGuitarKeyToActiveLayout(canonicalKey, usedSet = new Set()) {
+            const target = CANONICAL_GUITAR_LOOKUP[canonicalKey];
+            if (!target) return canonicalKey;
+
+            const exactSameString = Object.values(GUITAR_LOOKUP).find(
+                e => e.stringNum === target.stringNum && e.fret === target.fret && !usedSet.has(e.key)
+            );
+            if (exactSameString) return exactSameString.key;
+
+            const samePitchNoShift = Object.values(GUITAR_LOOKUP).find(
+                e => e.semitone === target.semitone && !e.key.startsWith('⇧') && !usedSet.has(e.key)
+            );
+            if (samePitchNoShift) return samePitchNoShift.key;
+
+            const samePitchAny = Object.values(GUITAR_LOOKUP).find(
+                e => e.semitone === target.semitone && !usedSet.has(e.key)
+            );
+            return samePitchAny ? samePitchAny.key : canonicalKey;
+        }
+
+        // Gegenstück zu mapCanonicalGuitarKeyToActiveLayout: gespielte Taste im aktiven Layout
+        // -> kanonische 6-Saiten-Taste (so werden Noten-Strings layoutunabhängig gespeichert).
+        function mapActiveGuitarKeyToCanonical(activeKey) {
+            if (currentGuitarLayout !== 'tenFinger') return activeKey;
+            const e = GUITAR_LOOKUP[activeKey];
+            if (!e) return activeKey;
+            return FRETBOARD_LAYOUT_KEYS[e.stringNum - 1][e.fret] || activeKey;
+        }
+
+        rebuildGuitarTables();
+
+        // =========================================================================
+        // 4. MUSIKALISCH GEPRÜFTE KLAVIER- & GITARREN-LIEDER IN VOLLER LÄNGE
+        // =========================================================================
+        const BUILTIN_SONGS = {
+            haenschen_klein: {
+                title: 'Hänschen klein (Komplett)',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 112,
+                subdivision: 1,
+                notation: '[YG] D D - | [BF] S S - | [YA] S D F | [BG] G G - | [YG] D D - | [BF] S S - | [YA] D G G | [YA] - - - | [5S] S S S | [5S] D F - | [YD] D D D | [YD] F G - | [YG] D D - | [BF] S S - | [YA] D G G | [YA] - - - | [YG] D D - | [BF] S S - | [YA] S D F | [BG] G G - | [YG] D D - | [BF] S S - | [YA] D G G | [YA] - - -'
+            },
+            bruder_jakob: {
+                title: 'Bruder Jakob (2-stimmiger Kanon)',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 116,
+                subdivision: 1,
+                notation: '[YA] S D A | [YA] S D A | [YD] F G - | [YD] F G - | [BG] H G F D A | [BG] H G F D A | [YA] B A - | [YA] B A - | [YA] [CS] [YD] [CA] | [YA] [CS] [YD] [CA] | [YD] [VF] [BG] - | [YD] [VF] [BG] - | [BG] H G F [YD] [CA] | [BG] H G F [YD] [CA] | [YA] B [YA] - | [YA] B [YA] -'
+            },
+            alle_meine_entchen: {
+                title: 'Alle meine Entchen (Komplett)',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 112,
+                subdivision: 1,
+                notation: '[YA] S D F | [BG] - G - | [VH] H H H | [BG] - - - | [VH] H H H | [BG] - - - | [VF] F F F | [YD] - D - | [5G] G G G | [YA] - - - | [YA] S D F | [BG] - G - | [VH] H H H | [BG] - - - | [VH] H H H | [BG] - - - | [VF] F F F | [YD] - D - | [5S] S S S | [YA] - - -'
+            },
+            ode_an_die_freude: {
+                title: 'Ode an die Freude – Beethoven (Komplett)',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 118,
+                subdivision: 1,
+                notation: '[YD] D F G | [BG] F D S | [YA] A S D | [BD] - S S - | [YD] D F G | [BG] F D S | [YA] A S D | [5S] - A A - | [BS] S D A | [BS] D F D A | [BS] D F D S | [YA] S B - | [YD] D F G | [BG] F D S | [YA] A S D | [5S] - A A - | [BS] S D A | [BS] D F D A | [BS] D F D S | [YA] S B - | [YD] D F G | [BG] F D S | [YA] A S D | [5S] - A A -'
+            },
+            twinkle_star: {
+                title: 'Morgen kommt der Weihnachtsmann / Twinkle Twinkle (Komplett)',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 110,
+                subdivision: 1,
+                notation: '[YA] A G G | [VH] H G - | [VF] F D D | [5S] S A - | [BG] G F F | [YD] D S - | [BG] G F F | [YD] D S - | [YA] A G G | [VH] H G - | [VF] F D D | [5S] S A - | [YA] A G G | [VH] H G - | [VF] F D D | [5S] S A -'
+            },
+            eine_kleine_nachtmusik: {
+                title: 'Eine kleine Nachtmusik – Mozart (Allegro)',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 126,
+                subdivision: 2,
+                notation: '[5G] - S G - S | G S G J L - | [XK] - H K - H | K H E S X - | [5G] - G - J H G | [XG] F F - H G F | [5F] D D - G F D | [5D] S S - G D S | [5G] - S G - S | G S G J L - | [XK] - H K - H | K H E S X -'
+            },
+            // Gymnopédie 1: Noten nach Mutopia (Public Domain, Evin Robertson)
+            gymnopedie_1: {
+                title: 'Gymnopédie Nr. 1 – Erik Satie',
+                category: 'Anfänger',
+                instrument: 'piano',
+                bpm: 76,
+                subdivision: 1,
+                notation: '5 [MSE] - | 2 [NQE] - | 5 [MSE] - | 2 [NQE] - | 5 [MSEI] + | [2Ü] [NQEI] Z | [5J] [MSEZ] L | [2H] [NQE] - | [5E] [MSE] - | 2 [NQE] - | 5 [MSE] - | 2 [NQE] - | 5 [MSEI] + | [2Ü] [NQEI] Z | [5J] [MSEZ] L | [2H] [NQE] - | [⇧4Z] [NQE] - | [7I] [MSE] - | [3D] [BM] - | 3 [MSG] - | 2 [VNS] - | [6H] [NADJ] K | [2Ö] [BMDL] J | [2L] [XBMDK] J | [2L] [YCNS] - | 2 [Y0NS] L | [2Ö] [NAFÄ] Ü | [2+] [NADK] L | [2Ö] [XBMDL] J | [2L] [YCNS] - | 2 [Y0NS] L | [CG] [7CB] - | [CF] [6XVN] - | [CM] [6YVA] F | [CD] [YCNS] A | [CD] [6YVNS] A | [3V] [6X] [7XB] | [56YCNA] - - | [26XVNS] - -'
+            },
+            // Kanon: Noten nach Jim Paterson / mfiles.co.uk via Mutopia (CC BY 3.0)
+            kanon_in_d: {
+                title: 'Kanon in D – Pachelbel (Violine, Takt 1–30)',
+                category: 'Mittelstufe',
+                instrument: 'piano',
+                bpm: 78,
+                subdivision: 2,
+                notation: '[XL] - - - [6Z] - - - | [7J] - - - [0H] - - - | [BG] - - - [XE] - - - | [BG] - - - [6J] - - - | [XE] - - - [6N] - - - | [7S] - - - [0E] - - - | [BJ] - - - [XL] - - - | [BJ] - - - [6Z] - - - | [XI] - - - [6Ö] - - - | [7L] - - - [0Z] - - - | [BJ] - - - [XH] - - - | [BJ] - - - [6Z] - Z - | [XL] Z L S [6Q] H D E | [7S] L Z J [0Z] E H J | [BG] E D G [XE] D S Z | [BJ] H G E [6D] G E D | [XS] - - - 6 - - - | 7 - - - 0 - - - | [BQ] - - - [XM] - - - | [BN] - - - [6B] - - - | [X0] - - - [6B] - - - | [70] - - - [0N] - - - | [BD] - D - [XS] - S - | [BQ] - Q - [6M] - M - | [XN] - N - [6B] - B - | [7N] - N - [0M] - J - | [BÖ] - - - [XL] - - - | [BZ] - - - [6J] - - - | [XH] - - - [6G] - - - | [7H] - - - [0E] - - - | [XL]'
+            },
+            fuer_elise: {
+                title: 'Für Elise – Beethoven (Komplett A-B-A-C-A)',
+                category: 'Mittelstufe',
+                instrument: 'piano',
+                bpm: 120,
+                subdivision: 2,
+                notation: 'Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] C N - Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] C N J K L | [YÖ] B A G Ä Ö | [5L] B M F Ö L | [6K] C N D L K | [3J] C D D Ö D | Ö Ö ⇧C U Ö U | Ö U Ö U Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] C N J K L | [YÖ] B A G Ä Ö | [5L] B M F Ö L | [6K] C N D L K | [3J] C D D Ö D | Ö Ö ⇧C U Ö U | Ö U Ö U Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] C N [´ADK] [NAFK] [B´ADGK] F | H [VK] N A N [AÄ] N Ö | [VÖ] ´ [SL] ´ [SP] ´ + | [V+] [DÜ] [VB´Ä] [DÖ] [VB´L] [DK] | [VT] N [AH] N T [AH] G [NH] | T [VK] N A N [AL] [NU] | [CÖ] N A [NÖ] [XSÄ] [VH] | [BK] D B D [BL] F J | [ADK] Ü G Ü H Ü [FGJ] Ü [DGK] Ü [SFGL] Ü | [ADGÖ] Ü ⇧Y # [VN+] Ü Ä Ö [BML] Ü Ä L | [AK] Ü G Ü H Ü [FGJ] Ü [DGK] Ü [SFGL] Ü | [ADGÖ] Ü ⇧Y # [VN+] Ü Ä Ö [BML] Ü Ä L | [ßMÖ] Ä Ö U Ö J Ö U Ö J Ö U | Ö - - J Ö U | Ö - - J Ö U | Ö U Ö U Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] C N J K L | [YÖ] B A G Ä Ö | [5L] B M F Ö L | [6K] C N D L K | [3J] C D D Ö D | Ö Ö ⇧C U Ö U | Ö U Ö U Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] 6 6 6 6 6 | [6DGTZ] 6 6 6 6 6 | [6FHL] 6 6 6 [6ZÖ] [6LÄ] | [6RLÄ] 6 6 6 [6RLÄ] 6 | [6HKÖ] 6 6 6 6 6 | [26FL] [26] [26] [26] [26DK] [26SJ] | [⇧26AEH] [⇧26] [⇧26] [⇧26] [⇧26AH] [⇧26] | [36AH] [36] [36DK] [36] [3⇧5SJ] [3⇧5] | [6AH] 6 6 6 6 6 | [6DGTZ] 6 6 6 6 6 | [6FHL] 6 6 6 [6ZÖ] [6LÄ] | [6LÄ] 6 6 6 [6LÄ] 6 | [⇧6LÄ] ⇧6 ⇧6 ⇧6 ⇧6 ⇧6 | [⇧6GU] ⇧6 ⇧6 ⇧6 [⇧6FL] [⇧6WK] | [⇧6SFT] ⇧6 ⇧6 ⇧6 [⇧6SFH] ⇧6 | [7SFR] 7 7 7 [7SFR] 7 | [YADH] - - - | [CßDJ] - - - | [6N] A D H K Ö [NADL] K J | [NADH] K Ö + ⇧Y ⇧C [NAD⇧X] ⇧Y # | [NAD+] ⇧Y ⇧C ⇧N , ⇧C [NAD⇧X] , ⇧M | [NAD⇧T] ⇧N ⇧R ⇧B ⇧E ⇧V ⇧C ⇧W ⇧X | ⇧Q ⇧Y # P + O Ü I Ä | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H] C N J K L | [YÖ] B A G Ä Ö | [5L] B M F Ö L | [6K] C N D L K | [3J] C D D Ö D | Ö Ö ⇧C U Ö U | Ö U Ö U Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D R J | [6K] C N D Ö U | Ö U Ö J L K | [6H] C N A D H | [3J] C ß D K J | [6H]'
+            },
+            mondscheinsonate: {
+                title: 'Mondscheinsonate 1. Satz – Beethoven (Takt 1–22)',
+                category: 'Mittelstufe',
+                instrument: 'piano',
+                bpm: 66,
+                subdivision: 3,
+                notation: '[⇧18ß] Q D ß Q D ß Q D ß Q D | [7ß] Q D ß Q D ß Q D ß Q D | [6N] Q D N Q D [0N] S E N S E | [⇧5ß] A E ß Q D [⇧5ß] Q W 0 A W | [⇧1⇧58C] ß Q ß Q D ß Q D [ßR] Q [DR] | [1⇧5YßR] W E ß W E ß W E [ßR] W [ER] | [⇧18ßR] Q D ß Q D [⇧4NH] Q E N Q E | [7ßR] M D ß M D [7NE] M W [NJ] M W | [3CßD] M - ß M D ß M D ß M D | [3CB] M D B M D B M D [BG] M [DG] | [2XBG] M F B M F B M F [BG] M [FG] | [1YBG] A D [7B] M D [⇧6B] Q D [0E] Q D | [70E] M S 0 M S [3BG] M Q [5CD] M Q | [⇧40E] M S 0 M S [⇧40E] ´ Q 0 ´ Q | [7M] S E M S E M W E [MJ] W E | [MK] D G [3CM] D G [5BM] D G [3CMT] D G | [7MJ] W E M W E M W E [MJ] W E | [MK] D G [3CM] D G [5BM] D G [3CMT] D G | [7MJ] W E M W E [⇧5MJ] S F M S F | [4MJ] Q R M Q R [⇧4NH] Q E N Q E | [7BG] M S B M S [1Y0E] N W 0 N W | [⇧18Q] 0 N 8 0 N [⇧18Q] 0 ß [8Q] V ß'
+            },
+            schwanensee: {
+                title: 'Schwanensee – Tschaikowsky (Komplett)',
+                category: 'Mittelstufe',
+                instrument: 'piano',
+                bpm: 92,
+                subdivision: 2,
+                notation: '[6Ö] - - H J K L Ö | [VC] Ö - [VC] Ö - | [XC] K - H F K | [6H] - - - | [6Ö] - - H J K L Ö | [VC] Ö - [VC] Ö - | [XC] K - H F K | [6H] - - - | [NH] J K L Ö Ä Ü | [VÜ] Ä - [VÜ] Ä - | [XÄ] Ö - L J Ö | [6L] - - - | [6Ö] - - H J K L Ö | [VC] Ö - [VC] Ö - | [XC] K - H F K | [6H] - - -'
+            },
+            ave_maria: {
+                title: 'Ave Maria – Franz Schubert (Komplett)',
+                category: 'Mittelstufe',
+                instrument: 'piano',
+                bpm: 74,
+                subdivision: 2,
+                notation: '[4F] - - G F | [4Ö] - - L K | [4L] - - - | [4L] - - Ö L | [5Ü] - Ä Ö L K | [YA] - - - | [4F] - - G F | [4Ö] - - L K | [6L] - - - | [2L] - - K J | [5Ü] - Ä Ö L K | [YA] - - - | [4H] - - T H | [4K] - - T H | [4F] - - -'
+            },
+            tuerkischer_marsch: {
+                title: 'Türkischer Marsch – Mozart (Komplett mit Refrain)',
+                category: 'Fortgeschritten',
+                instrument: 'piano',
+                bpm: 126,
+                subdivision: 2,
+                notation: 'J H R H | [NK] - - - | L K J K | [NÖ] - - - | Ä Ö U Ö | [N+] - - - | Ä Ö U Ö | [N+] - - - | [K+] Ü I Ü | [N+] Ü I Ü | [K+] Ü I Ü | [N+] - Ü - | [BI] - Ü - | [0I] - Ö - | [7U] - Ö - | [6Z] [0+] | [6Z] [0+] [7#] [0+] | [6Z] [0+] [7#] [0+] | [6Z] [0+] [7#] [0+] | [6Z] - [0I] - | [7U] [6Z] [5L] [4K] | [3J] - [6Z] - | [7U] [6Z] [5L] [4K] | [3J] - [6H] -'
+            },
+            // Bergkönig: Noten nach Mutopia (Public Domain, Coyau)
+            bergkoenig: {
+                title: 'In der Halle des Bergkönigs – Grieg (Takt 1–48)',
+                category: 'Fortgeschritten',
+                instrument: 'piano',
+                bpm: 118,
+                subdivision: 2,
+                notation: '[0E] - - - - - - - | 7 ⇧1 [20] 3 [⇧47] 2 [⇧40] - | [47] ⇧1 [40] - [37] 1 [30] - | 7 ⇧1 [20] 3 [⇧47] 2 [⇧40] 7 | [6X] ⇧4 [2N] ⇧4 [6X] - N - | 7 8 [X0] C [70] X 0 - | [7V] 8 [V0] - [7C] Y [C0] - | 7 8 [X0] C [70] X 0 M | [XN] 0 [XN] 0 [6XN] - N - | [⇧40] ⇧5 [⇧6Q] 7 [80] ⇧6 [8Q] - | X ⇧6 [X´] - [80] ⇧6 [8Q] - | [⇧40] ⇧5 [⇧6Q] 7 [80] ⇧6 [8Q] - | X ⇧6 [X´] - [80] - Q - | 0 ß [´Q] M [0Q] ´ Q - | [XS] ´ [´S] - [0Q] ´ Q - | 0 ß [´Q] M [0Q] ´ Q - | [XS] ´ [´S] - [80Q] - Q - | 7 ⇧1 [20] 3 [⇧47] 2 [⇧40] - | [47] ⇧1 [40] - [37] 1 [30] - | 7 ⇧1 [20] 3 [⇧47] 2 [⇧40] 7 | [6X] ⇧4 [2N] ⇧4 [6X] - N - | 7 8 [X0] C [70] X 0 - | [7V] 8 [V0] - [7C] Y [C0] - | 7 8 [XM] C [0N] X [0B] M | [0N] 0 [XC] 0 [68N] - 7 - | [6M] Q [40S] D [4E] S [30E] - | [2F] Q [6VF] - [6D] A [3CD] - | [3M] Q [20S] D [7E] S [4⇧4XE] [⇧4J] | [7H] E [4⇧4XNS] [⇧4E] [7H] - [4⇧48] ⇧4 | [7J] Z [4⇧4YL] [⇧4Ö] [7I] L [4⇧4XI] ⇧4 | [7Ä] Z [4⇧4XÄ] ⇧4 [2Ö] K [⇧560Ö] 6 | [2J] Z [⇧560L] [6Ö] [7I] L [4⇧4XI] [⇧4#] | [7+] I [4⇧4XL] [⇧4I] [7+] - [4⇧48] ⇧4 | [7E] R [4⇧4XT] [⇧4J] [7Z] T [4⇧4XZ] ⇧4 | [7L] T [4⇧4XL] ⇧4 [2Z] T [⇧560Z] 6 | [2E] R [⇧560T] [6J] [⇧4Z] T [Y8´Z] 8 | [⇧4L] T [Y8´L] 8 [2Z] - [8X´] X | [⇧4I] O [Y8´IP] [8#] [⇧4⇧Q] P [Y8´IP⇧Q] 8 | [⇧4⇧X] P [Y8´IP⇧X] 8 [2⇧Q] P [8X´IP⇧Q] X | [⇧4I] O [Y8´IP] [8#] [⇧4⇧Q] P [Y8´IP⇧Q] 8 | [⇧4⇧X] P [Y8´IP⇧X] 8 [2M] Q [8X0´S] [XD] | [⇧4E] S [Y80´E] 8 [⇧4F] Q [Y80´F] 8 | [⇧4D] A [Y80´F] 8 [2M] Q [8X0´S] [XD] | [⇧4E] S [Y8´ME] [8J] [7H] [4E] [⇧4ND] [XE] | [4J] [⇧4Z] [7L] [4Ö] [⇧4I] [XL] [4I] ⇧4 | [7Ä] [4Z] [⇧4Ä] 8 [4Ö] [⇧4K] [7Ö] 4 | [⇧4J] [YZ] [4L] [⇧4Ö] [7I] [4L] [⇧4I] [X#] | [4I] [⇧4L] [7I] [4#] [⇧4J] X 4 ⇧4'
+            },
+            vivaldi_fruehling: {
+                title: 'Die vier Jahreszeiten – Frühling (Vivaldi Komplett)',
+                category: 'Fortgeschritten',
+                instrument: 'piano',
+                bpm: 112,
+                subdivision: 2,
+                notation: '[3D] - R R R | E D [3J] - | J H R R | E D [3J] - | J H R H | [7J] K H - | [3D] - R R R | E D [3J] - | J H R R | E D [3J] - | J H R H | [6R] E D - | [3D] - J H R | E D [7J] - | J H R E | D [6R] E D - | [3D] - R R R | E D [3J] - | J H R H | [6R] E D -'
+            },
+            chopin_nocturne: {
+                title: 'Nocturne Op. 9 Nr. 2 – Chopin (Komplett)',
+                category: 'Fortgeschritten',
+                instrument: 'piano',
+                bpm: 74,
+                subdivision: 2,
+                notation: 'T | [WÜ] - Ä Ü Ä | [CU] - K T G | [VW] - S K | [´T] - G F D | [WD] - - - | T | [WÜ] - Ä Ü Ä | [CU] - K L U | [VÜ] - K - | [´T] - - - | [WD] - - - | G | [5F] D S D F | [CG] - K U | [VÜ] Ä Ö Ä Ü | [´T] - - - | T | [WÜ] - Ä Ü Ä | [CU] - K T G | [VW] - S K | [´T] - G F D | [WD] - - -'
+            },
+            la_campanella: {
+                title: 'La Campanella – Franz Liszt (Konzert-Etüde)',
+                category: 'Fortgeschritten',
+                instrument: 'piano',
+                bpm: 116,
+                subdivision: 2,
+                notation: '[0U] - [⇧W] U [⇧Q] U [7J] U | [0R] U [3D] U [0R] U [7J] U | [0U] - [⇧W] U [⇧Q] U [7J] U | [0R] U [3D] U [0R] U [7J] U | [0U] - [⇧E] U [⇧W] U [⇧Q] U | [7J] U [0R] U [3D] U [0R] U | [0U] - [⇧W] U [⇧Q] U [7J] U | [0U] - - -'
+            },
+
+            // =====================================================================
+            // GITARREN-LIEDER
+            // =====================================================================
+            guitar_romanza: {
+                title: '🎸 Spanische Romanze – Klassik-Etüde (Komplett)',
+                category: 'Gitarre • Klassik',
+                instrument: 'guitar',
+                tuning: 'standard',
+                distortion: false,
+                bpm: 92,
+                subdivision: 2,
+                notation: '[⇧A 8] Q A 8 Q A | [⇧A 8] Q A 6 Q A | [⇧A 4] Q A 4 Q A | [⇧A 4] Q A 1 Q A | [⇧A 1] Q A 4 Q A | [⇧A 8] Q A 0 Q A | [⇧Y +] C D + C D | [⇧Y +] C D 9 C D | [⇧Y 9] C D 9 C D | [⇧X 8] F D 8 F D | [⇧X 6] F D 4 F D | [⇧H 3] F D 3 F D | [⇧H 3] F D 4 F D | [⇧A 1] Q A 1 Q A | [⇧A 1] - - -'
+            },
+            guitar_lagerfeuer: {
+                title: '🎸 Lagerfeuer-Akkorde – Em – C – G – D (Komplett)',
+                category: 'Gitarre • Akkorde',
+                instrument: 'guitar',
+                tuning: 'standard',
+                distortion: false,
+                bpm: 98,
+                subdivision: 2,
+                notation: '[⇧A ⇧C C A Q 1] - [⇧A ⇧C C A Q 1] - | [⇧V C A W 1] - [⇧V C A W 1] - | [⇧F ⇧C Y A Q 4] - [⇧F ⇧C Y A Q 4] - | [Y D R 3] - [Y D R 3] - | [⇧Y C D W 1] - [⇧Y C D W 1] - | [⇧V C A W 1] - [⇧V C A W 1] - | [Y D R 3] - [Y D R 3] - | [⇧F ⇧C Y A Q 4] - [⇧A ⇧C C A Q 1] -'
+            }
+        };
+
+        // =========================================================================
+        // 5. ANWENDUNGSZUSTAND (STATE) & 2-HAND-SPLITTING
+        // =========================================================================
+        let currentInstrument = 'piano';
+        let currentSoundPreset = 'piano';
+        let distortionEnabled = false;
+        let sustainEnabled = false; // Pedal: AUS = Ton endet beim Loslassen der Taste
+        let reverbEnabled = true;
+        let twoHandMode = false;
+        let octaveShift = 0;
+        let currentMode = 'practice';
+        let currentSongId = 'haenschen_klein';
+        let currentBpm = 112;
+        let currentSubdivision = 1;
+        let parsedSteps = [];
+        let currentStepIndex = 0;
+        let currentChordHitKeys = new Set();
+        let chordHitExpiryTimer = null;
+
+        let isDemoPlaying = false;
+        let demoClock = null;
+        let metronomeEnabled = false;
+        let metronomeClock = null;
+
+        let isRecording = false;
+        let recordedTokens = [];
+        let recLastTime = 0;
+        let recChordStartTime = 0;
+        let recChordBuffer = [];
+        let recChordFlushTimer = null;
+        let isRecPreviewPlaying = false;
+        let recPreviewClock = null;
+
+        let customSongs = {};
+        try {
+            const saved = localStorage.getItem('qwertz_studio_custom_songs_v3');
+            if (saved) customSongs = JSON.parse(saved);
+        } catch (e) {
+            console.warn('Gespeicherte eigene Lieder sind unlesbar und werden ignoriert:', e);
+            customSongs = {};
+        }
+
+        const LEFT_HAND_KEYS = new Set([
+            '1', '⇧1', '2', '⇧2', '3', '4', '⇧4', '5', '⇧5', '6', '⇧6', '7',
+            'Y', 'X', 'C', 'V', 'B',
+            'A', 'S', 'D', 'F', 'G',
+            'Q', 'W', 'E', 'R', 'T'
+        ]);
+        const RIGHT_HAND_KEYS = new Set([
+            '8', '9', '0', 'ß', '´',
+            'N', 'M', ',', '.', '-',
+            'H', 'J', 'K', 'L', 'Ö', 'Ä', '#',
+            'Z', 'U', 'I', 'O', 'P', 'Ü', '+',
+            '⇧Y', '⇧Q', '⇧X', '⇧W', '⇧C', '⇧V', '⇧E', '⇧B', '⇧R', '⇧N', '⇧T', '⇧M', '⇧K'
+        ]);
+
+        const OCTAVE_UP_TO_RIGHT = {
+            'A': 'K', 'Q': 'Z', 'S': 'L', 'W': 'U', 'D': 'Ö',
+            'F': 'Ä', 'E': 'I', 'G': 'Ü', 'R': 'O', 'H': '+', 'T': 'P', 'J': '#'
+        };
+        const OCTAVE_DOWN_TO_LEFT = {
+            'K': 'A', 'Z': 'Q', 'L': 'S', 'U': 'W', 'Ö': 'D',
+            'Ä': 'F', 'I': 'E', 'Ü': 'G', 'O': 'R', '+': 'H', 'P': 'T', '#': 'J',
+            'N': '6', 'M': '7', '8': '⇧1', '9': '⇧2', '0': '⇧4', 'ß': '⇧5', '´': '⇧6',
+            '⇧Y': 'K', '⇧Q': 'Z', '⇧X': 'L', '⇧W': 'U', '⇧C': 'Ö', '⇧V': 'Ä', '⇧E': 'I', '⇧B': 'Ü'
+        };
+        const LEFT_HAND_POOL = ['Y', 'X', 'C', 'V', 'B', '6', '7', '1', '2', '3', '4', '5', 'A', 'S', 'D', 'F', 'G'];
+        const RIGHT_HAND_POOL = ['K', 'L', 'Ö', 'Ä', 'Ü', '+', '#', 'Z', 'U', 'I', 'O', 'P', 'H', 'J'];
+
+        function applyTwoHandChordSplit(chordKeys) {
+            if (currentInstrument === 'guitar' && currentGuitarLayout === 'tenFinger') {
+                const used = new Set();
+                const mappedPairs = chordKeys.map(origKey => {
+                    const easyKey = mapCanonicalGuitarKeyToActiveLayout(origKey, used);
+                    used.add(easyKey);
+                    return { playKey: easyKey, audioKey: easyKey };
+                });
+
+                if (!twoHandMode || mappedPairs.length < 2) {
+                    return mappedPairs;
+                }
+
+                const splitUsed = new Set();
+                const sorted = [...mappedPairs].sort((a, b) => (GUITAR_LOOKUP[a.playKey]?.semitone ?? 0) - (GUITAR_LOOKUP[b.playKey]?.semitone ?? 0));
+                const splitPoint = Math.ceil(sorted.length / 2);
+
+                return sorted.map((pair, idx) => {
+                    let k = pair.playKey;
+                    const wantLeft = idx < splitPoint;
+                    if (wantLeft && (!LEFT_HAND_KEYS.has(k) || splitUsed.has(k))) {
+                        const freeLeft = ['A', 'S', 'D', 'F', 'G', 'Q', 'W', 'E', 'R', 'T', '1', '2', '3', '4', '5'].find(cand => !splitUsed.has(cand));
+                        if (freeLeft) k = freeLeft;
+                    } else if (!wantLeft && (!RIGHT_HAND_KEYS.has(k) || splitUsed.has(k))) {
+                        const freeRight = ['H', 'J', 'K', 'L', 'Ö', 'Z', 'U', 'I', 'O', 'P', '7', '8', '9', '0'].find(cand => !splitUsed.has(cand));
+                        if (freeRight) k = freeRight;
+                    }
+                    splitUsed.add(k);
+                    return { playKey: k, audioKey: pair.audioKey };
+                });
+            }
+
+            if (!twoHandMode || chordKeys.length < 2) {
+                return chordKeys.map(k => ({ playKey: k, audioKey: k }));
+            }
+
+            if (currentInstrument === 'guitar') {
+                const used = new Set();
+                const sorted = [...chordKeys].sort((a, b) => (GUITAR_LOOKUP[a]?.semitone ?? 0) - (GUITAR_LOOKUP[b]?.semitone ?? 0));
+                const splitPoint = Math.ceil(sorted.length / 2);
+
+                return sorted.map((k, idx) => {
+                    let mapped = k;
+                    const wantLeft = idx < splitPoint;
+                    if (wantLeft) {
+                        if (!LEFT_HAND_KEYS.has(k) || used.has(mapped)) {
+                            const freeLeft = LEFT_HAND_POOL.find(cand => !used.has(cand));
+                            if (freeLeft) mapped = freeLeft;
+                        }
+                    } else {
+                        if (!RIGHT_HAND_KEYS.has(k) || used.has(mapped)) {
+                            const freeRight = RIGHT_HAND_POOL.find(cand => !used.has(cand));
+                            if (freeRight) mapped = freeRight;
+                        }
+                    }
+                    used.add(mapped);
+                    return { playKey: mapped, audioKey: k };
+                });
+            }
+
+            const used = new Set();
+            const sorted = [...chordKeys].sort((a, b) => (PIANO_LOOKUP[a]?.semitone ?? 0) - (PIANO_LOOKUP[b]?.semitone ?? 0));
+            const splitPoint = Math.ceil(sorted.length / 2);
+
+            return sorted.map((k, idx) => {
+                let mapped = k;
+                const wantLeft = idx < splitPoint;
+                if (wantLeft) {
+                    if (RIGHT_HAND_KEYS.has(k) && OCTAVE_DOWN_TO_LEFT[k] && !used.has(OCTAVE_DOWN_TO_LEFT[k])) {
+                        mapped = OCTAVE_DOWN_TO_LEFT[k];
+                    } else if (!LEFT_HAND_KEYS.has(k) || used.has(mapped)) {
+                        const freeLeft = LEFT_HAND_POOL.find(cand => !used.has(cand));
+                        if (freeLeft) mapped = freeLeft;
+                    }
+                } else {
+                    if (LEFT_HAND_KEYS.has(k) && OCTAVE_UP_TO_RIGHT[k] && !used.has(OCTAVE_UP_TO_RIGHT[k])) {
+                        mapped = OCTAVE_UP_TO_RIGHT[k];
+                    } else if (!RIGHT_HAND_KEYS.has(k) || used.has(mapped)) {
+                        const freeRight = RIGHT_HAND_POOL.find(cand => !used.has(cand));
+                        if (freeRight) mapped = freeRight;
+                    }
+                }
+                used.add(mapped);
+                return { playKey: mapped, audioKey: k };
+            });
+        }
+
+        const upKey = c => (c === 'ß' ? c : c.toUpperCase());
+        function parseNotation(raw) {
+            const steps = [];
+            const cleaned = (raw || '').replace(/\|/g, ' ').trim();
+            const activeLookup = currentInstrument === 'guitar' ? GUITAR_LOOKUP : PIANO_LOOKUP;
+            let i = 0;
+
+            while (i < cleaned.length) {
+                const ch = cleaned[i];
+                if (/\s/.test(ch)) {
+                    i++;
+                    continue;
+                }
+                if (ch === '-') {
+                    steps.push({ type: 'rest', keys: [], audioKeys: [] });
+                    i++;
+                    continue;
+                }
+                if (ch === '[') {
+                    const endIdx = cleaned.indexOf(']', i);
+                    if (endIdx !== -1) {
+                        const inner = cleaned.slice(i + 1, endIdx).replace(/\s+/g, '');
+                        const rawChordKeys = [];
+                        let j = 0;
+                        while (j < inner.length) {
+                            if (inner[j] === '⇧' && j + 1 < inner.length) {
+                                const cand = '⇧' + upKey(inner[j + 1]);
+                                if (activeLookup[cand]) rawChordKeys.push(cand);
+                                j += 2;
+                            } else {
+                                const cand = upKey(inner[j]);
+                                if (activeLookup[cand]) rawChordKeys.push(cand);
+                                j++;
+                            }
+                        }
+                        // Spielbarkeit: Klavier-Akkorde auf Bass + 2 oberste Töne kürzen
+                        if (currentInstrument !== 'guitar' && rawChordKeys.length > 3) {
+                            rawChordKeys.sort((a, b) => activeLookup[a].semitone - activeLookup[b].semitone);
+                            rawChordKeys.splice(1, rawChordKeys.length - 3);
+                        }
+                        if (rawChordKeys.length > 0) {
+                            const splitPairs = applyTwoHandChordSplit(rawChordKeys);
+                            // Ist eine Shift-Taste im Akkord, wird Shift gehalten: alle Tasten gelten als ⇧-Tasten
+                            if (currentInstrument !== 'guitar' && splitPairs.length > 1 && splitPairs.some(p => p.playKey.startsWith('⇧'))) {
+                                splitPairs.forEach(p => { if (!p.playKey.startsWith('⇧')) p.playKey = '⇧' + p.playKey; });
+                            }
+                            steps.push({
+                                type: 'note',
+                                keys: splitPairs.map(p => p.playKey),
+                                audioKeys: splitPairs.map(p => p.audioKey)
+                            });
+                        }
+                        i = endIdx + 1;
+                        continue;
+                    }
+                }
+                if (ch === '⇧' && i + 1 < cleaned.length) {
+                    const sk = '⇧' + upKey(cleaned[i + 1]);
+                    if (activeLookup[sk]) {
+                        const splitSingle = applyTwoHandChordSplit([sk]);
+                        steps.push({
+                            type: 'note',
+                            keys: splitSingle.map(p => p.playKey),
+                            audioKeys: splitSingle.map(p => p.audioKey)
+                        });
+                    }
+                    i += 2;
+                    continue;
+                }
+                const uk = upKey(ch);
+                if (activeLookup[uk]) {
+                    const splitSingle = applyTwoHandChordSplit([uk]);
+                    steps.push({
+                        type: 'note',
+                        keys: splitSingle.map(p => p.playKey),
+                        audioKeys: splitSingle.map(p => p.audioKey)
+                    });
+                }
+                i++;
+            }
+            return steps;
+        }
+
+        // =========================================================================
+        // 6. WEB AUDIO ENGINE: KONZERTFLÜGEL & HIGH-GAIN RÖHREN-AMP + SAITENDÄMPFUNG
+        // =========================================================================
+        let audioCtx = null;
+        let masterGain = null;
+        let masterLimiter = null;
+        let reverbConvolver = null;
+        let reverbWetGain = null;
+        let stereoDelayL = null;
+        let stereoDelayR = null;
+        let stereoWetGain = null;
+        let sharedDistortionBus = null;
+        const activeGuitarStringVoices = {};
+
+        function createConcertHallImpulse(ctx, duration = 2.1, decay = 2.4) {
+            const rate = ctx.sampleRate;
+            const length = Math.floor(rate * duration);
+            const impulse = ctx.createBuffer(2, length, rate);
+            for (let ch = 0; ch < 2; ch++) {
+                const data = impulse.getChannelData(ch);
+                const preDelay = Math.floor(rate * 0.018);
+                let lp = 0;
+                for (let i = preDelay; i < length; i++) {
+                    const t = (i - preDelay) / rate;
+                    const env = Math.pow(1 - i / length, decay) * (1 - Math.exp(-t * 45));
+                    // Höhen klingen schneller ab als Bässe (Luftabsorption): Tiefpass wird mit der Zeit dunkler
+                    const a = 0.85 * Math.exp(-t * 1.6) + 0.12;
+                    lp += a * ((Math.random() * 2 - 1) - lp);
+                    data[i] = lp * env * 0.9;
+                }
+            }
+            return impulse;
+        }
+
+        function createTubeCurve(drive = 6.5, asymmetry = 0.14) {
+            const samples = 44100;
+            const curve = new Float32Array(samples);
+            for (let i = 0; i < samples; i++) {
+                const x = (i * 2) / samples - 1;
+                const shifted = x + asymmetry;
+                const y = Math.tanh(shifted * drive) - Math.tanh(asymmetry * drive);
+                curve[i] = y / Math.max(0.7, Math.tanh((1 + asymmetry) * drive));
+            }
+            return curve;
+        }
+
+        function initAudioEngine() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) {
+                    showToast('⚠️ Dein Browser unterstützt kein Web Audio!');
+                    return false;
+                }
+                audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
+
+                masterLimiter = audioCtx.createDynamicsCompressor();
+                // Begrenzer: harte Kennlinie und schneller Attack, damit Transienten nicht clippen
+                masterLimiter.threshold.setValueAtTime(-3, audioCtx.currentTime);
+                masterLimiter.knee.setValueAtTime(2, audioCtx.currentTime);
+                masterLimiter.ratio.setValueAtTime(20, audioCtx.currentTime);
+                masterLimiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
+                masterLimiter.release.setValueAtTime(0.14, audioCtx.currentTime);
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.76, audioCtx.currentTime);
+
+                reverbConvolver = audioCtx.createConvolver();
+                reverbConvolver.buffer = createConcertHallImpulse(audioCtx, 2.0, 2.5);
+                reverbWetGain = audioCtx.createGain();
+                reverbWetGain.gain.setValueAtTime(reverbEnabled ? 0.24 : 0.0, audioCtx.currentTime);
+
+                stereoDelayL = audioCtx.createDelay(1.0);
+                stereoDelayR = audioCtx.createDelay(1.0);
+                stereoDelayL.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
+                stereoDelayR.delayTime.setValueAtTime(0.32, audioCtx.currentTime);
+                // Ping-Pong: L -> R -> L mit abnehmender Lautstärke
+                const delayFeedback = audioCtx.createGain();
+                delayFeedback.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                const delayFeedbackBack = audioCtx.createGain();
+                delayFeedbackBack.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                const delayMerger = audioCtx.createChannelMerger(2);
+                stereoWetGain = audioCtx.createGain();
+                stereoWetGain.gain.setValueAtTime(reverbEnabled ? 0.11 : 0.0, audioCtx.currentTime);
+
+                stereoDelayL.connect(delayFeedback);
+                delayFeedback.connect(stereoDelayR);
+                stereoDelayR.connect(delayFeedbackBack);
+                delayFeedbackBack.connect(stereoDelayL);
+                stereoDelayL.connect(delayMerger, 0, 0);
+                stereoDelayR.connect(delayMerger, 0, 1);
+                delayMerger.connect(stereoWetGain);
+                stereoWetGain.connect(masterLimiter);
+
+                reverbConvolver.connect(reverbWetGain);
+                reverbWetGain.connect(masterLimiter);
+                masterGain.connect(masterLimiter);
+                masterLimiter.connect(audioCtx.destination);
+
+                // Gemeinsamer High-Gain Röhren-Amp & 4x12 Cabinet Bus
+                const preHp = audioCtx.createBiquadFilter();
+                preHp.type = 'highpass';
+                preHp.frequency.setValueAtTime(95, audioCtx.currentTime);
+
+                const preampInputGain = audioCtx.createGain();
+                preampInputGain.gain.setValueAtTime(6.5, audioCtx.currentTime);
+
+                const tubeMidPush = audioCtx.createBiquadFilter();
+                tubeMidPush.type = 'peaking';
+                tubeMidPush.frequency.setValueAtTime(1150, audioCtx.currentTime);
+                tubeMidPush.Q.setValueAtTime(1.2, audioCtx.currentTime);
+                tubeMidPush.gain.setValueAtTime(9.5, audioCtx.currentTime);
+
+                const tubeStage1 = audioCtx.createWaveShaper();
+                tubeStage1.curve = createTubeCurve(11.5, 0.22);
+                tubeStage1.oversample = '4x';
+
+                const interStageLp = audioCtx.createBiquadFilter();
+                interStageLp.type = 'lowpass';
+                interStageLp.frequency.setValueAtTime(4200, audioCtx.currentTime);
+
+                const stage2Gain = audioCtx.createGain();
+                stage2Gain.gain.setValueAtTime(3.2, audioCtx.currentTime);
+
+                const tubeStage2 = audioCtx.createWaveShaper();
+                tubeStage2.curve = createTubeCurve(8.5, 0.14);
+                tubeStage2.oversample = '4x';
+
+                // Entfernt den Gleichspannungsanteil der asymmetrischen Röhrenkurven
+                const dcBlock = audioCtx.createBiquadFilter();
+                dcBlock.type = 'highpass';
+                dcBlock.frequency.setValueAtTime(25, audioCtx.currentTime);
+
+                const cabThump = audioCtx.createBiquadFilter();
+                cabThump.type = 'peaking';
+                cabThump.frequency.setValueAtTime(115, audioCtx.currentTime);
+                cabThump.Q.setValueAtTime(1.35, audioCtx.currentTime);
+                cabThump.gain.setValueAtTime(6.5, audioCtx.currentTime);
+
+                const cabScoop = audioCtx.createBiquadFilter();
+                cabScoop.type = 'peaking';
+                cabScoop.frequency.setValueAtTime(420, audioCtx.currentTime);
+                cabScoop.Q.setValueAtTime(1.1, audioCtx.currentTime);
+                cabScoop.gain.setValueAtTime(-3.5, audioCtx.currentTime);
+
+                const cabPresence = audioCtx.createBiquadFilter();
+                cabPresence.type = 'peaking';
+                cabPresence.frequency.setValueAtTime(2850, audioCtx.currentTime);
+                cabPresence.Q.setValueAtTime(1.3, audioCtx.currentTime);
+                cabPresence.gain.setValueAtTime(7.5, audioCtx.currentTime);
+
+                const cabSpeakerRollOff = audioCtx.createBiquadFilter();
+                cabSpeakerRollOff.type = 'lowpass';
+                cabSpeakerRollOff.frequency.setValueAtTime(6200, audioCtx.currentTime);
+                cabSpeakerRollOff.Q.setValueAtTime(0.75, audioCtx.currentTime);
+
+                const distOutGain = audioCtx.createGain();
+                distOutGain.gain.setValueAtTime(0.30, audioCtx.currentTime);
+
+                preHp.connect(preampInputGain);
+                preampInputGain.connect(tubeMidPush);
+                tubeMidPush.connect(tubeStage1);
+                tubeStage1.connect(interStageLp);
+                interStageLp.connect(stage2Gain);
+                stage2Gain.connect(tubeStage2);
+                tubeStage2.connect(dcBlock);
+                dcBlock.connect(cabThump);
+                cabThump.connect(cabScoop);
+                cabScoop.connect(cabPresence);
+                cabPresence.connect(cabSpeakerRollOff);
+                cabSpeakerRollOff.connect(distOutGain);
+                distOutGain.connect(masterGain);
+                distOutGain.connect(reverbConvolver);
+
+                sharedDistortionBus = preHp;
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return true;
+        }
+
+        function updateReverbMix() {
+            if (!audioCtx || !reverbWetGain || !stereoWetGain) return;
+            const now = audioCtx.currentTime;
+            reverbWetGain.gain.setTargetAtTime(reverbEnabled ? 0.24 : 0.0, now, 0.04);
+            stereoWetGain.gain.setTargetAtTime(reverbEnabled ? 0.11 : 0.0, now, 0.04);
+        }
+
+        // Release-Knoten: sitzt am Ende jeder Stimme, damit ein Tasten-Loslassen (keyup)
+        // den Ton unabhängig von der festen Hüllkurve ausblenden kann.
+        function createReleaseNode(destinations) {
+            const g = audioCtx.createGain();
+            g.gain.value = 1;
+            destinations.forEach(d => g.connect(d));
+            return g;
+        }
+
+        function releaseVoiceNode(rel, timeConstant = 0.07) {
+            // Nur das erste Release zählt: ein zweites würde den Gain wieder auf 1 setzen (Geisternote)
+            if (!rel || !audioCtx || rel._released) return;
+            rel._released = true;
+            const t = audioCtx.currentTime;
+            try {
+                rel.gain.cancelScheduledValues(t);
+                rel.gain.setValueAtTime(1, t);
+                rel.gain.setTargetAtTime(0.0001, t, timeConstant);
+            } catch (e) { /* ignore */ }
+        }
+
+        const ksBufferCache = new Map();
+        const KS_CACHE_MAX = 40;
+
+        function triggerKarplusStrongGuitar(freq, now, releaseTime, mode = 'acoustic', stringNum = null) {
+            const isElectric = mode === 'electric' || mode === 'distortion';
+            const isDistorted = mode === 'distortion';
+            const sampleRate = audioCtx.sampleRate;
+            const totalDuration = Math.min(4.6, Math.max(1.5, releaseTime * (isDistorted ? 2.1 : 1.5)));
+
+            // Monophone Saiten-Dämpfung: Ein neuer Bund auf derselben Saite dämpft den vorherigen Ton weich ab
+            if (stringNum && activeGuitarStringVoices[stringNum]) {
+                try {
+                    const prev = activeGuitarStringVoices[stringNum];
+                    prev.gain.cancelScheduledValues(now);
+                    prev.gain.setValueAtTime(Math.max(0.001, prev.gain.value), now);
+                    prev.gain.exponentialRampToValueAtTime(0.0005, now + 0.035);
+                } catch (e) { /* ignore */ }
+                delete activeGuitarStringVoices[stringNum];
+            }
+
+            const period = Math.max(2, Math.round(sampleRate / freq));
+            const totalSamples = Math.floor(sampleRate * totalDuration);
+            // Cache: Der synchrone Karplus-Strong-Durchlauf ist teuer. Gleiche Tonhöhe/Dauer/Klangfarbe
+            // verwendet den bereits berechneten Buffer erneut (Dauer auf 0,25 s gerastert, damit Treffer häufig sind).
+            const cacheDuration = Math.ceil(totalDuration * 4) / 4;
+            const cacheSamples = Math.floor(sampleRate * cacheDuration);
+            const cacheKey = `${mode}|${sampleRate}|${period}|${cacheSamples}`;
+            let cachedBuffer = ksBufferCache.get(cacheKey);
+            if (cachedBuffer) {
+                ksBufferCache.delete(cacheKey);
+                ksBufferCache.set(cacheKey, cachedBuffer); // LRU: ans Ende
+            }
+            const buffer = cachedBuffer || audioCtx.createBuffer(1, cacheSamples, sampleRate);
+            const output = cachedBuffer ? null : buffer.getChannelData(0);
+
+            if (!cachedBuffer) {
+                const rawNoise = new Float32Array(period);
+                for (let i = 0; i < period; i++) {
+                    rawNoise[i] = Math.random() * 2 - 1;
+                }
+                const pickPos = isDistorted ? 0.24 : (isElectric ? 0.20 : 0.14);
+                const pickDelaySamples = Math.max(1, Math.floor(period * pickPos));
+                const delayLine = new Float32Array(period);
+                for (let i = 0; i < period; i++) {
+                    const comb = rawNoise[i] - 0.65 * rawNoise[(i - pickDelaySamples + period) % period];
+                    delayLine[i] = comb;
+                }
+
+                const brightness = isDistorted ? 0.66 : (isElectric ? 0.56 : 0.47);
+                const decayBase = isDistorted ? 0.9991 : (isElectric ? 0.9978 : 0.9964);
+                const damping = Math.min(0.9994, decayBase - (freq / 240000));
+
+                let ptr = 0;
+                let prevSample = 0;
+                for (let i = 0; i < cacheSamples; i++) {
+                    const current = delayLine[ptr];
+                    const nextPtr = (ptr + 1) % period;
+                    const next = delayLine[nextPtr];
+                    const filtered = damping * (brightness * current + (1 - brightness) * next);
+                    const onePole = 0.85 * filtered + 0.15 * prevSample;
+                    prevSample = onePole;
+                    delayLine[ptr] = onePole;
+                    output[i] = onePole;
+                    ptr = nextPtr;
+                }
+                ksBufferCache.set(cacheKey, buffer);
+                if (ksBufferCache.size > KS_CACHE_MAX) {
+                    ksBufferCache.delete(ksBufferCache.keys().next().value);
+                }
+            }
+
+            const src = audioCtx.createBufferSource();
+            src.buffer = buffer;
+            // Stimmkorrektur: ganzzahlige Periode + Filterverzögerung weichen von freq ab (bis ~36 Cent bei hohen Tönen)
+            const brightnessForTune = isDistorted ? 0.66 : (isElectric ? 0.56 : 0.47);
+            const effectivePeriod = period - (1 - brightnessForTune) + 0.176;
+            src.playbackRate.value = (sampleRate / effectivePeriod) / freq;
+
+            const pickupFilter = audioCtx.createBiquadFilter();
+            pickupFilter.type = 'peaking';
+            pickupFilter.frequency.setValueAtTime(isDistorted ? 1750 : (isElectric ? 2200 : 1200), now);
+            pickupFilter.Q.setValueAtTime(isDistorted ? 2.1 : 1.8, now);
+            pickupFilter.gain.setValueAtTime(isDistorted ? 8.5 : (isElectric ? 5.5 : 3.0), now);
+
+            if (isDistorted && sharedDistortionBus) {
+                const stringOut = audioCtx.createGain();
+                stringOut.gain.setValueAtTime(0.001, now);
+                stringOut.gain.linearRampToValueAtTime(0.95, now + 0.004);
+                stringOut.gain.exponentialRampToValueAtTime(0.0008, now + totalDuration);
+
+                const harmonicCore = audioCtx.createOscillator();
+                harmonicCore.type = 'sawtooth';
+                harmonicCore.frequency.setValueAtTime(freq, now);
+                const trebleAtten = Math.max(0.10, 0.36 - Math.max(0, (freq - 220) / 1800));
+                const coreGain = audioCtx.createGain();
+                coreGain.gain.setValueAtTime(0.001, now);
+                coreGain.gain.linearRampToValueAtTime(trebleAtten, now + 0.006);
+                coreGain.gain.exponentialRampToValueAtTime(0.0005, now + totalDuration * 0.92);
+
+                harmonicCore.connect(coreGain);
+                coreGain.connect(stringOut);
+                harmonicCore.start(now);
+                harmonicCore.stop(now + totalDuration);
+
+                if (stringNum) {
+                    activeGuitarStringVoices[stringNum] = stringOut;
+                    src.onended = () => {
+                        if (activeGuitarStringVoices[stringNum] === stringOut) {
+                            delete activeGuitarStringVoices[stringNum];
+                        }
+                    };
+                }
+
+                const distRelease = createReleaseNode([sharedDistortionBus]);
+                src.connect(pickupFilter);
+                pickupFilter.connect(stringOut);
+                stringOut.connect(distRelease);
+                src.start(now);
+                return distRelease;
+            }
+
+            const voiceGain = audioCtx.createGain();
+            voiceGain.gain.setValueAtTime(0.001, now);
+            voiceGain.gain.linearRampToValueAtTime(isElectric ? 0.72 : 0.88, now + 0.004);
+            voiceGain.gain.exponentialRampToValueAtTime(0.0008, now + totalDuration);
+
+            if (stringNum) {
+                activeGuitarStringVoices[stringNum] = voiceGain;
+                src.onended = () => {
+                    if (activeGuitarStringVoices[stringNum] === voiceGain) {
+                        delete activeGuitarStringVoices[stringNum];
+                    }
+                };
+            }
+
+            src.connect(pickupFilter);
+            let releaseNode = null;
+
+            const pickBuf = audioCtx.createBuffer(1, Math.floor(sampleRate * 0.016), sampleRate);
+            const pickData = pickBuf.getChannelData(0);
+            for (let i = 0; i < pickData.length; i++) {
+                pickData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.003));
+            }
+            const pickSrc = audioCtx.createBufferSource();
+            pickSrc.buffer = pickBuf;
+            const pickBand = audioCtx.createBiquadFilter();
+            pickBand.type = 'bandpass';
+            pickBand.frequency.setValueAtTime(3100, now);
+            const pickGain = audioCtx.createGain();
+            pickGain.gain.setValueAtTime(0.18, now);
+            pickSrc.connect(pickBand);
+            pickBand.connect(pickGain);
+
+            if (isElectric) {
+                const cleanWarmth = audioCtx.createBiquadFilter();
+                cleanWarmth.type = 'peaking';
+                cleanWarmth.frequency.setValueAtTime(135, now);
+                cleanWarmth.gain.setValueAtTime(2.5, now);
+
+                const cleanAir = audioCtx.createBiquadFilter();
+                cleanAir.type = 'highshelf';
+                cleanAir.frequency.setValueAtTime(3200, now);
+                cleanAir.gain.setValueAtTime(4.5, now);
+
+                const cleanTop = audioCtx.createBiquadFilter();
+                cleanTop.type = 'lowpass';
+                cleanTop.frequency.setValueAtTime(8400, now);
+
+                pickupFilter.connect(cleanWarmth);
+                pickGain.connect(cleanWarmth);
+                cleanWarmth.connect(cleanAir);
+                cleanAir.connect(cleanTop);
+                cleanTop.connect(voiceGain);
+                releaseNode = createReleaseNode([masterGain, reverbConvolver, stereoDelayL]);
+                voiceGain.connect(releaseNode);
+            } else {
+                const bodyLow = audioCtx.createBiquadFilter();
+                bodyLow.type = 'peaking';
+                bodyLow.frequency.setValueAtTime(108, now);
+                bodyLow.Q.setValueAtTime(2.4, now);
+                bodyLow.gain.setValueAtTime(4.8, now);
+
+                const bodyMid = audioCtx.createBiquadFilter();
+                bodyMid.type = 'peaking';
+                bodyMid.frequency.setValueAtTime(215, now);
+                bodyMid.Q.setValueAtTime(2.0, now);
+                bodyMid.gain.setValueAtTime(2.2, now);
+
+                const bridgeWood = audioCtx.createBiquadFilter();
+                bridgeWood.type = 'peaking';
+                bridgeWood.frequency.setValueAtTime(2400, now);
+                bridgeWood.Q.setValueAtTime(1.4, now);
+                bridgeWood.gain.setValueAtTime(5.2, now);
+
+                const silkAir = audioCtx.createBiquadFilter();
+                silkAir.type = 'highshelf';
+                silkAir.frequency.setValueAtTime(3600, now);
+                silkAir.gain.setValueAtTime(4.0, now);
+
+                const silkLowpass = audioCtx.createBiquadFilter();
+                silkLowpass.type = 'lowpass';
+                silkLowpass.frequency.setValueAtTime(9200, now);
+
+                pickupFilter.connect(bodyLow);
+                pickGain.connect(bodyLow);
+                bodyLow.connect(bodyMid);
+                bodyMid.connect(bridgeWood);
+                bridgeWood.connect(silkAir);
+                silkAir.connect(silkLowpass);
+                silkLowpass.connect(voiceGain);
+                releaseNode = createReleaseNode([masterGain, reverbConvolver]);
+                voiceGain.connect(releaseNode);
+            }
+
+            src.start(now);
+            pickSrc.start(now);
+            return releaseNode;
+        }
+
+        function triggerConcertGrandPiano(freq, now, releaseTime, semitone = 0) {
+            const pitchNorm = Math.max(0, Math.min(1, (semitone + 33) / 60));
+            const lowMudCut = audioCtx.createBiquadFilter();
+            lowMudCut.type = 'peaking';
+            lowMudCut.frequency.setValueAtTime(240, now);
+            lowMudCut.Q.setValueAtTime(1.2, now);
+            lowMudCut.gain.setValueAtTime(-2.4, now);
+
+            const brillianceBoost = audioCtx.createBiquadFilter();
+            brillianceBoost.type = 'highshelf';
+            brillianceBoost.frequency.setValueAtTime(2200, now);
+            brillianceBoost.gain.setValueAtTime(5.5, now);
+
+            const trebleSoftener = audioCtx.createBiquadFilter();
+            trebleSoftener.type = 'lowpass';
+            trebleSoftener.frequency.setValueAtTime(Math.max(5800, 11800 - pitchNorm * 3600), now);
+
+            let panner = null;
+            try {
+                if (typeof audioCtx.createStereoPanner === 'function') {
+                    panner = audioCtx.createStereoPanner();
+                    panner.pan.setValueAtTime((pitchNorm - 0.5) * 0.48, now);
+                }
+            } catch (e) {
+                panner = null;
+            }
+
+            const noteGain = audioCtx.createGain();
+            const peak = (0.31 - pitchNorm * 0.05) / Math.max(1, Math.pow(freq / 440, 0.10));
+            const ringTime = Math.min(4.8, Math.max(0.75, releaseTime * (1.28 - pitchNorm * 0.42)));
+
+            noteGain.gain.setValueAtTime(0.0001, now);
+            noteGain.gain.linearRampToValueAtTime(peak, now + 0.0018);
+            noteGain.gain.exponentialRampToValueAtTime(peak * 0.34, now + 0.24);
+            noteGain.gain.exponentialRampToValueAtTime(peak * 0.10, now + ringTime * 0.58);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + ringTime);
+
+            lowMudCut.connect(brillianceBoost);
+            brillianceBoost.connect(trebleSoftener);
+            if (panner) {
+                trebleSoftener.connect(panner);
+                panner.connect(noteGain);
+            } else {
+                trebleSoftener.connect(noteGain);
+            }
+            const pianoRelease = createReleaseNode([masterGain, reverbConvolver]);
+            noteGain.connect(pianoRelease);
+
+            const stringDetunes = [-3.2, 0, 3.4];
+            stringDetunes.forEach((detuneCents, idx) => {
+                const stringBus = audioCtx.createGain();
+                const stringDecay = ringTime * (0.94 + idx * 0.04);
+                stringBus.gain.setValueAtTime(1.0, now);
+                stringBus.gain.exponentialRampToValueAtTime(0.001, now + stringDecay);
+                stringBus.connect(lowMudCut);
+
+                const partials = [
+                    { mult: 1, amp: 0.58, decay: stringDecay },
+                    { mult: 2, amp: 0.42 * (1 - pitchNorm * 0.18), decay: Math.min(1.8, stringDecay * 0.58) },
+                    { mult: 3, amp: 0.26 * (1 - pitchNorm * 0.28), decay: Math.min(1.2, stringDecay * 0.40) },
+                    { mult: 4, amp: 0.16 * (1 - pitchNorm * 0.38), decay: Math.min(0.75, stringDecay * 0.26) },
+                    { mult: 5, amp: 0.095 * (1 - pitchNorm * 0.48), decay: Math.min(0.45, stringDecay * 0.16) },
+                    { mult: 6, amp: 0.052 * (1 - pitchNorm * 0.55), decay: 0.24 },
+                    { mult: 7, amp: 0.028 * (1 - pitchNorm * 0.62), decay: 0.14 }
+                ];
+
+                partials.forEach(p => {
+                    const partialFreq = freq * p.mult;
+                    if (partialFreq > 12500) return;
+                    const osc = audioCtx.createOscillator();
+                    const pGain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(partialFreq * (1 + (p.mult * p.mult * 0.00011)), now);
+                    osc.detune.setValueAtTime(detuneCents, now);
+
+                    pGain.gain.setValueAtTime(p.amp, now);
+                    pGain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+                    osc.connect(pGain);
+                    pGain.connect(stringBus);
+                    osc.start(now);
+                    osc.stop(now + p.decay + 0.03);
+                });
+            });
+
+            const sampleRate = audioCtx.sampleRate;
+            const thumpLen = Math.floor(sampleRate * 0.018);
+            const thumpBuf = audioCtx.createBuffer(1, thumpLen, sampleRate);
+            const thumpData = thumpBuf.getChannelData(0);
+            for (let i = 0; i < thumpLen; i++) {
+                thumpData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleRate * 0.0032));
+            }
+            const hammerSrc = audioCtx.createBufferSource();
+            hammerSrc.buffer = thumpBuf;
+            const hammerFilter = audioCtx.createBiquadFilter();
+            hammerFilter.type = 'bandpass';
+            hammerFilter.frequency.setValueAtTime(Math.min(2600, Math.max(240, freq * 2.2)), now);
+            hammerFilter.Q.setValueAtTime(1.4, now);
+            const hammerGain = audioCtx.createGain();
+            hammerGain.gain.setValueAtTime(0.22 * (1 - pitchNorm * 0.35), now);
+            hammerGain.gain.exponentialRampToValueAtTime(0.001, now + 0.017);
+
+            hammerSrc.connect(hammerFilter);
+            hammerFilter.connect(hammerGain);
+            hammerGain.connect(masterGain);
+            hammerSrc.start(now);
+            return pianoRelease;
+        }
+
+        // Lookahead-Scheduler auf der Audio-Clock: Ein kurzer JS-Timer (25 ms) plant Schritte
+        // nur vor (~120 ms), die eigentliche Zeitgebung übernimmt audioCtx.currentTime.
+        // So driften Demo, Vorhören und Metronom weder durch setTimeout-Jitter noch durch lange
+        // Main-Thread-Blockaden (Karplus-Strong-Rendering) auseinander.
+        // onStep(n, when) -> false beendet den Takt. getStepSec wird je Schritt neu gelesen (BPM live änderbar).
+        function createAudioClock(getStepSec, onStep) {
+            initAudioEngine();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            const LOOKAHEAD = 0.12;
+            let next = audioCtx.currentTime + 0.06;
+            let n = 0;
+            let timer = null;
+            const stop = () => {
+                if (timer) { clearInterval(timer); timer = null; }
+            };
+            timer = setInterval(() => {
+                while (timer && next < audioCtx.currentTime + LOOKAHEAD) {
+                    const when = next;
+                    if (onStep(n, when) === false) { stop(); return; }
+                    n++;
+                    next += getStepSec();
+                }
+            }, 25);
+            return { stop };
+        }
+
+        // Führt fn zum angegebenen Audio-Clock-Zeitpunkt aus (für Optik, die zum Ton passen soll).
+        function runAtAudioTime(when, fn) {
+            const delay = Math.max(0, (when - audioCtx.currentTime) * 1000);
+            setTimeout(fn, delay);
+        }
+
+        // Aktive Live-Stimmen (per Tastendruck/Zeiger) für Note-off.
+        // voice = { rel: GainNode|null, pendingRelease: bool }
+        const activeVoiceNodes = [];
+        const MAX_VOICES = 24;
+
+        function releaseVoice(voice) {
+            if (!voice) return;
+            if (voice.rel) releaseVoiceNode(voice.rel);
+            else voice.pendingRelease = true;
+        }
+
+        // `startAt` (optional): absolute Audio-Clock-Zeit für sample-genaues Scheduling.
+        // `voiceOut` (optional): Objekt, in das die Stimme für späteres Note-off geschrieben wird.
+        function playToneForKey(keyChar, durationOverride = null, startAt = null, voiceOut = null) {
+            if (!initAudioEngine()) return null;
+            const lookup = currentInstrument === 'guitar' ? GUITAR_LOOKUP : PIANO_LOOKUP;
+            const info = lookup[keyChar];
+            if (!info) return null;
+
+            const scheduleSound = () => {
+                const totalSemitone = info.semitone + (octaveShift * 12);
+                const freq = 440 * Math.pow(2, totalSemitone / 12);
+                const now = Math.max(audioCtx.currentTime, startAt || 0);
+                // Live gespielte Töne klingen natürlich aus; das Ende bestimmt keyup/Sustain.
+                const releaseTime = durationOverride || 2.4;
+                const finish = (rel) => {
+                    // Voice-Limit: älteste Stimmen schnell ausblenden, damit Akkord-Läufe die Node-Zahl nicht sprengen
+                    if (rel) {
+                        activeVoiceNodes.push(rel);
+                        while (activeVoiceNodes.length > MAX_VOICES) releaseVoiceNode(activeVoiceNodes.shift(), 0.03);
+                        setTimeout(() => {
+                            const i = activeVoiceNodes.indexOf(rel);
+                            if (i !== -1) activeVoiceNodes.splice(i, 1);
+                        }, (releaseTime + 1) * 1000);
+                    }
+                    if (!voiceOut) return;
+                    voiceOut.rel = rel || null;
+                    if (voiceOut.pendingRelease && rel) releaseVoiceNode(rel);
+                };
+
+                // Das Sound-Preset ist die einzige Wahrheit; distortionEnabled spiegelt es nur für die UI.
+                if (currentSoundPreset === 'distortion_guitar') {
+                    finish(triggerKarplusStrongGuitar(freq, now, releaseTime, 'distortion', info.stringNum || null));
+                    return;
+                }
+                if (currentSoundPreset === 'acoustic_guitar' || currentSoundPreset === 'electric_guitar') {
+                    finish(triggerKarplusStrongGuitar(freq, now, releaseTime, currentSoundPreset === 'electric_guitar' ? 'electric' : 'acoustic', info.stringNum || null));
+                    return;
+                }
+                if (currentSoundPreset === 'piano') {
+                    finish(triggerConcertGrandPiano(freq, now, releaseTime, totalSemitone));
+                    return;
+                }
+
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const gainNode = audioCtx.createGain();
+
+                if (currentSoundPreset === 'epiano') {
+                    osc1.type = 'sine';
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(freq * 2, now);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(2200, now);
+                } else if (currentSoundPreset === 'musicbox') {
+                    osc1.type = 'sine';
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(freq * 3, now);
+                    filter.type = 'highpass';
+                    filter.frequency.setValueAtTime(280, now);
+                } else {
+                    osc1.type = 'sawtooth';
+                    osc2.type = 'square';
+                    osc2.detune.setValueAtTime(8, now);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1750, now);
+                    filter.frequency.exponentialRampToValueAtTime(340, now + releaseTime);
+                }
+
+                osc1.frequency.setValueAtTime(freq, now);
+                if (currentSoundPreset === 'synth') {
+                    osc2.frequency.setValueAtTime(freq, now);
+                }
+
+                const osc2Gain = audioCtx.createGain();
+                osc2Gain.gain.setValueAtTime(currentSoundPreset === 'musicbox' ? 0.14 : 0.28, now);
+
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.linearRampToValueAtTime(0.28, now + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.0008, now + releaseTime);
+
+                osc1.connect(filter);
+                osc2.connect(osc2Gain);
+                osc2Gain.connect(filter);
+                filter.connect(gainNode);
+                const synthRelease = createReleaseNode([masterGain, reverbConvolver]);
+                gainNode.connect(synthRelease);
+                finish(synthRelease);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + releaseTime + 0.05);
+                osc2.stop(now + releaseTime + 0.05);
+            };
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(scheduleSound).catch(() => {});
+            } else {
+                scheduleSound();
+            }
+
+            return info;
+        }
+
+        // =========================================================================
+        // 7. DOM-RENDERING: KLAVIATUR, GITARRENGRIFFBRETT & QWERTZ-TASTATURKARTE
+        // =========================================================================
+        function escapeAttr(str) {
+            if (window.CSS && typeof window.CSS.escape === 'function') {
+                return window.CSS.escape(str);
+            }
+            return String(str).replace(/([!"#$%&'()*+,.\/:;<=>?@[\\\]^`{|}~])/g, '\\$1');
+        }
+
+        // Sustain-Pedal: Beim Loslassen einer Taste klingt der Ton weiter, solange Sustain an ist.
+        // Wird Sustain ausgeschaltet, werden alle noch "pedalgehaltenen" Töne abgedämpft.
+        const sustainedVoices = new Set();
+        const heldKeyVoices = new Map(); // e.code -> Stimme
+
+        function noteOff(voice) {
+            if (!voice) return;
+            if (sustainEnabled) {
+                sustainedVoices.add(voice);
+                if (sustainedVoices.size > 64) {
+                    const oldest = sustainedVoices.values().next().value;
+                    sustainedVoices.delete(oldest);
+                    releaseVoice(oldest);
+                }
+            } else {
+                releaseVoice(voice);
+            }
+        }
+
+        function setSustain(on) {
+            sustainEnabled = !!on;
+            if (!sustainEnabled) {
+                sustainedVoices.forEach(releaseVoice);
+                sustainedVoices.clear();
+            }
+            updateControlLabels();
+        }
+
+        function attachPointerHandlers(el, keyChar) {
+            el.setAttribute('role', 'button');
+            el.setAttribute('aria-label', `Taste ${keyChar}`);
+            let lastTouchTime = 0;
+            let heldVoice = null;
+            const release = () => {
+                if (heldVoice) { noteOff(heldVoice); heldVoice = null; }
+            };
+            el.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                lastTouchTime = Date.now();
+                release();
+                heldVoice = handleNoteTrigger(keyChar);
+            }, { passive: false });
+            el.addEventListener('touchend', release);
+            el.addEventListener('touchcancel', release);
+            el.addEventListener('mousedown', (e) => {
+                if (e.button !== 0 || Date.now() - lastTouchTime < 400) return;
+                e.preventDefault();
+                release();
+                heldVoice = handleNoteTrigger(keyChar);
+            });
+            el.addEventListener('mouseup', release);
+            el.addEventListener('mouseleave', release);
+        }
+
+        function renderPianoKeyboard() {
+            const wrapper = document.getElementById('piano-keys-wrapper');
+            wrapper.innerHTML = '';
+            const whiteKeys = PIANO_KEYS.filter(k => !k.isBlack);
+            const totalWhites = whiteKeys.length;
+            const whiteWidthPercent = 100 / totalWhites;
+
+            whiteKeys.forEach((wk) => {
+                const el = document.createElement('div');
+                el.dataset.key = wk.key;
+                el.style.width = `${whiteWidthPercent}%`;
+                el.className = 'white-key relative h-full bg-gradient-to-b from-white via-slate-50 to-slate-200 border border-slate-400 rounded-b-lg flex flex-col justify-end items-center pb-1.5 cursor-pointer shadow-sm hover:from-amber-50 hover:to-amber-100';
+
+                const fColor = FINGER_COLORS[wk.finger].bg;
+                el.innerHTML = `
+                    <span class="w-2 h-2 rounded-full ${fColor} mb-1 opacity-85"></span>
+                    <span class="mono text-[10px] sm:text-xs font-extrabold text-slate-900 leading-none">${wk.key}</span>
+                    <span class="text-[9px] font-semibold text-slate-500 mt-0.5">${wk.note}</span>
+                `;
+                attachPointerHandlers(el, wk.key);
+                wrapper.appendChild(el);
+            });
+
+            let whiteIndex = 0;
+            PIANO_KEYS.forEach((k) => {
+                if (!k.isBlack) {
+                    whiteIndex++;
+                } else {
+                    const blackEl = document.createElement('div');
+                    blackEl.dataset.key = k.key;
+                    const leftPercent = (whiteIndex * whiteWidthPercent) - (whiteWidthPercent * 0.34);
+                    const blackWidthPercent = whiteWidthPercent * 0.68;
+                    blackEl.style.left = `${leftPercent}%`;
+                    blackEl.style.width = `${blackWidthPercent}%`;
+                    blackEl.className = 'black-key absolute top-1.5 h-[58%] bg-gradient-to-b from-slate-800 via-slate-900 to-black border border-slate-700 rounded-b-md z-10 flex flex-col justify-end items-center pb-1.5 cursor-pointer shadow-lg hover:from-slate-700';
+
+                    const fColor = FINGER_COLORS[k.finger].bg;
+                    blackEl.innerHTML = `
+                        <span class="w-1.5 h-1.5 rounded-full ${fColor} mb-0.5"></span>
+                        <span class="mono text-[9px] font-bold text-amber-300 leading-none">${k.key}</span>
+                        <span class="text-[8px] text-slate-400 leading-none mt-0.5">${k.note}</span>
+                    `;
+                    attachPointerHandlers(blackEl, k.key);
+                    wrapper.appendChild(blackEl);
+                }
+            });
+        }
+
+        function renderGuitarFretboard() {
+            const wrapper = document.getElementById('guitar-fretboard-wrapper');
+            wrapper.innerHTML = '';
+
+            GUITAR_STRINGS.forEach((s) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-1';
+
+                const label = document.createElement('div');
+                label.className = 'w-16 shrink-0 text-[11px] mono font-bold text-amber-300 bg-slate-950/90 px-2 py-1.5 rounded-lg border border-amber-700/30 text-center';
+                label.textContent = s.label;
+                row.appendChild(label);
+
+                const fretsContainer = document.createElement('div');
+                fretsContainer.className = 'flex-1 grid grid-cols-12 gap-1';
+
+                s.frets.forEach((f, idx) => {
+                    const fretBtn = document.createElement('div');
+                    fretBtn.dataset.key = f.key;
+                    const isOpen = idx === 0;
+                    const fColor = FINGER_COLORS[f.finger]?.bg || 'bg-amber-400';
+                    fretBtn.className = `qwertz-cap relative py-1.5 px-1 rounded-lg border cursor-pointer flex flex-col items-center justify-center ${
+                        isOpen
+                            ? 'bg-amber-950/80 border-amber-500/40 text-amber-200'
+                            : 'bg-slate-900/95 border-slate-700/80 text-slate-200 hover:border-amber-400'
+                    }`;
+                    fretBtn.innerHTML = `
+                        <div class="flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full ${fColor}"></span>
+                            <span class="mono text-[10px] font-extrabold text-amber-300 leading-none">${f.key}</span>
+                        </div>
+                        <span class="text-[9px] text-slate-400 leading-none mt-0.5">${f.note}</span>
+                    `;
+                    attachPointerHandlers(fretBtn, f.key);
+                    fretsContainer.appendChild(fretBtn);
+                });
+
+                row.appendChild(fretsContainer);
+                wrapper.appendChild(row);
+            });
+        }
+
+        const QWERTZ_ROWS = [
+            [
+                { base: '1', shift: '⇧1', hand: 'L', splitAfter: false },
+                { base: '2', shift: '⇧2', hand: 'L', splitAfter: false },
+                { base: '3', shift: '', hand: 'L', splitAfter: false },
+                { base: '4', shift: '⇧4', hand: 'L', splitAfter: false },
+                { base: '5', shift: '⇧5', hand: 'L', splitAfter: false },
+                { base: '6', shift: '⇧6', hand: 'L', splitAfter: true },
+                { base: '7', shift: '', hand: 'R', splitAfter: false },
+                { base: '8', shift: '', hand: 'R', splitAfter: false },
+                { base: '9', shift: '', hand: 'R', splitAfter: false },
+                { base: '0', shift: '', hand: 'R', splitAfter: false },
+                { base: 'ß', shift: '', hand: 'R', splitAfter: false },
+                { base: '´', shift: '', hand: 'R', splitAfter: false }
+            ],
+            [
+                { base: 'Q', shift: '⇧Q', hand: 'L', splitAfter: false },
+                { base: 'W', shift: '⇧W', hand: 'L', splitAfter: false },
+                { base: 'E', shift: '⇧E', hand: 'L', splitAfter: false },
+                { base: 'R', shift: '⇧R', hand: 'L', splitAfter: false },
+                { base: 'T', shift: '⇧T', hand: 'L', splitAfter: true },
+                { base: 'Z', shift: '', hand: 'R', splitAfter: false },
+                { base: 'U', shift: '', hand: 'R', splitAfter: false },
+                { base: 'I', shift: '', hand: 'R', splitAfter: false },
+                { base: 'O', shift: '', hand: 'R', splitAfter: false },
+                { base: 'P', shift: '', hand: 'R', splitAfter: false },
+                { base: 'Ü', shift: '', hand: 'R', splitAfter: false },
+                { base: '+', shift: '', hand: 'R', splitAfter: false }
+            ],
+            [
+                { base: 'A', shift: '⇧A', hand: 'L', splitAfter: false },
+                { base: 'S', shift: '⇧S', hand: 'L', splitAfter: false },
+                { base: 'D', shift: '⇧D', hand: 'L', splitAfter: false },
+                { base: 'F', shift: '⇧F', hand: 'L', splitAfter: false, homeBump: true },
+                { base: 'G', shift: '⇧G', hand: 'L', splitAfter: true },
+                { base: 'H', shift: '⇧H', hand: 'R', splitAfter: false },
+                { base: 'J', shift: '⇧J', hand: 'R', splitAfter: false, homeBump: true },
+                { base: 'K', shift: '⇧K', hand: 'R', splitAfter: false },
+                { base: 'L', shift: '⇧L', hand: 'R', splitAfter: false },
+                { base: 'Ö', shift: '⇧Ö', hand: 'R', splitAfter: false },
+                { base: 'Ä', shift: '', hand: 'R', splitAfter: false },
+                { base: '#', shift: '', hand: 'R', splitAfter: false }
+            ],
+            [
+                { base: 'Y', shift: '⇧Y', hand: 'L', splitAfter: false },
+                { base: 'X', shift: '⇧X', hand: 'L', splitAfter: false },
+                { base: 'C', shift: '⇧C', hand: 'L', splitAfter: false },
+                { base: 'V', shift: '⇧V', hand: 'L', splitAfter: false },
+                { base: 'B', shift: '⇧B', hand: 'L', splitAfter: true },
+                { base: 'N', shift: '⇧N', hand: 'R', splitAfter: false },
+                { base: 'M', shift: '⇧M', hand: 'R', splitAfter: false },
+                { base: ',', shift: '', hand: 'R', splitAfter: false },
+                { base: '.', shift: '', hand: 'R', splitAfter: false },
+                { base: '-', shift: '', hand: 'R', splitAfter: false }
+            ]
+        ];
+
+        function getRowZoneMeta(rIdx) {
+            if (currentInstrument === 'guitar') {
+                if (currentGuitarLayout === 'tenFinger') {
+                    return [
+                        { badge: 'Bünde', sub: 'Hoch' },
+                        { badge: '5. & 2.', sub: 'Saite' },
+                        { badge: '6. & 4.', sub: 'Grundreihe' },
+                        { badge: 'Solo', sub: 'Bünde' }
+                    ][rIdx];
+                }
+                return [
+                    { badge: '1. e4', sub: 'Saite' },
+                    { badge: '2. H3', sub: 'Saite' },
+                    { badge: '3. G3', sub: 'Saite' },
+                    { badge: '4.–6.', sub: 'Bass' }
+                ][rIdx];
+            }
+            return [
+                { badge: 'Okt 2–3', sub: 'Sub-Bass' },
+                { badge: 'Halbtöne', sub: 'Okt 4–5' },
+                { badge: 'Okt 4–5', sub: 'Grundreihe' },
+                { badge: 'Okt 3/6', sub: 'Bass / Hoch' }
+            ][rIdx];
+        }
+
+        function renderQwertzMap() {
+            const wrapper = document.getElementById('qwertz-map-wrapper');
+            wrapper.innerHTML = '';
+            const lookup = currentInstrument === 'guitar' ? GUITAR_LOOKUP : PIANO_LOOKUP;
+
+            const ROW_DECORATORS = [
+                {
+                    left: { label: 'ESC / ^', sub: '', w: 'w-[54px]' },
+                    right: { label: '⌫', sub: 'Back', w: 'w-[86px]' }
+                },
+                {
+                    left: { label: 'Strg ⌃', sub: 'Sustain', w: 'w-[76px]', action: () => { setSustain(!sustainEnabled); } },
+                    right: { label: '↵', sub: 'Enter', w: 'w-[64px]' }
+                },
+                {
+                    left: { label: 'Caps ⇪', sub: 'Grundreihe', w: 'w-[92px]' },
+                    right: { label: '↵', sub: 'Return', w: 'w-[48px]' }
+                },
+                {
+                    left: { label: '⇧ Shift', sub: 'Lila Töne', w: 'w-[112px]', isShiftMod: true },
+                    right: { label: '⇧ Shift', sub: 'Lila Töne', w: 'w-[118px]', isShiftMod: true }
+                }
+            ];
+
+            QWERTZ_ROWS.forEach((rowKeys, rIdx) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex items-stretch gap-1.5 min-w-[920px]';
+
+                // Linke ISO-Tastatur-Sondertaste (authentischer Tastatur-Versatz)
+                const deco = ROW_DECORATORS[rIdx];
+                const leftMod = document.createElement('div');
+                leftMod.className = `qwertz-modifier ${deco.left.w} shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-1.5 flex flex-col justify-between text-slate-400 select-none ${deco.left.action ? 'cursor-pointer hover:border-emerald-500/50 hover:text-emerald-300' : ''}`;
+                if (deco.left.isShiftMod) leftMod.dataset.shiftModKey = '1';
+                leftMod.innerHTML = `
+                    <span class="text-[11px] font-bold leading-tight">${deco.left.label}</span>
+                    <span class="text-[9px] text-slate-500 leading-tight">${deco.left.sub}</span>
+                `;
+                if (deco.left.action) {
+                    leftMod.addEventListener('click', deco.left.action);
+                }
+                rowDiv.appendChild(leftMod);
+
+                rowKeys.forEach(item => {
+                    const info = lookup[item.base];
+                    const shiftInfo = item.shift ? lookup[item.shift] : null;
+                    const cap = document.createElement('div');
+                    cap.dataset.key = item.base;
+                    if (shiftInfo) cap.dataset.shiftKey = item.shift;
+                    const fingerDot = info ? FINGER_COLORS[info.finger]?.bg : 'bg-slate-600';
+                    const dividerClass = item.splitAfter ? 'hand-divider-left' : '';
+
+                    const handTint = !info
+                        ? 'bg-slate-900/45 border-slate-800/50 opacity-45'
+                        : item.hand === 'L'
+                            ? 'bg-gradient-to-b from-slate-800 via-slate-900 to-emerald-950/45 border-emerald-500/35 hover:border-emerald-400 cursor-pointer'
+                            : 'bg-gradient-to-b from-slate-800 via-slate-900 to-cyan-950/45 border-cyan-500/35 hover:border-cyan-400 cursor-pointer';
+
+                    const isBlackNote = info && info.note && info.note.includes('#');
+                    const noteBadgeClass = isBlackNote
+                        ? 'bg-amber-400/15 text-amber-300 border border-amber-400/40'
+                        : 'bg-slate-950/90 text-white border border-slate-700/80';
+
+                    cap.className = `qwertz-cap relative flex-1 min-w-[60px] min-h-[60px] rounded-xl border px-2 py-1.5 flex flex-col justify-between ${handTint} ${dividerClass}`;
+
+                    cap.innerHTML = `
+                        <div class="flex items-center justify-between gap-1 leading-none min-h-[15px]">
+                            <span data-shift-trigger="1" class="${shiftInfo ? 'px-1.5 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/40 text-[10px] font-extrabold mono hover:bg-fuchsia-500/35' : 'text-transparent text-[9px]'}">${shiftInfo ? `⇧ ${shiftInfo.note}` : '.'}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${fingerDot} ring-1 ring-black/40 shrink-0"></span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-1 mt-1">
+                            <span class="mono text-base sm:text-lg font-black text-white tracking-tight drop-shadow">${item.base}</span>
+                            <span class="mono text-[11px] font-extrabold px-1.5 py-0.5 rounded-md shadow-inner ${info ? noteBadgeClass : 'text-slate-600'}">${info ? info.note : '–'}</span>
+                        </div>
+                        ${item.homeBump ? '<span class="mx-auto mt-0.5 w-5 h-1 rounded-full bg-amber-400 shadow-sm"></span>' : '<span class="h-1"></span>'}
+                    `;
+                    if (info) {
+                        attachPointerHandlers(cap, item.base);
+                    }
+                    if (shiftInfo) {
+                        const shiftEl = cap.querySelector('[data-shift-trigger="1"]');
+                        if (shiftEl) {
+                            shiftEl.addEventListener('mousedown', (e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                handleNoteTrigger(item.shift);
+                            });
+                            shiftEl.addEventListener('touchstart', (e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                handleNoteTrigger(item.shift);
+                            }, { passive: false });
+                        }
+                    }
+                    rowDiv.appendChild(cap);
+                });
+
+                // Rechte ISO-Tastatur-Sondertaste
+                const rightMod = document.createElement('div');
+                rightMod.className = `qwertz-modifier ${deco.right.w} shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-1.5 flex flex-col justify-between items-end text-right text-slate-400 select-none`;
+                if (deco.right.isShiftMod) rightMod.dataset.shiftModKey = '1';
+                rightMod.innerHTML = `
+                    <span class="text-[11px] font-bold leading-tight">${deco.right.label}</span>
+                    <span class="text-[9px] text-slate-500 leading-tight">${deco.right.sub}</span>
+                `;
+                rowDiv.appendChild(rightMod);
+
+                wrapper.appendChild(rowDiv);
+            });
+
+            // 5. Reihe: Echte Leertasten-Zeile (Strg / Win / Alt / Spacebar / AltGr / Strg)
+            const bottomRow = document.createElement('div');
+            bottomRow.className = 'flex items-stretch gap-1.5 min-w-[920px] pt-0.5';
+            bottomRow.innerHTML = `
+                <div class="qwertz-modifier w-[64px] shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-2 text-[10px] font-bold text-slate-500 flex items-center justify-center">Strg</div>
+                <div class="qwertz-modifier w-[56px] shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-2 text-[10px] font-bold text-slate-500 flex items-center justify-center">⌘</div>
+                <div class="qwertz-modifier w-[64px] shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-2 text-[10px] font-bold text-slate-500 flex items-center justify-center">Alt</div>
+                <button type="button" id="qwertz-spacebar-btn" class="qwertz-cap flex-1 rounded-xl bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-700 hover:border-emerald-400/60 px-4 py-2 flex items-center justify-center gap-2 text-xs font-extrabold text-slate-200 cursor-pointer">
+                    <span>␣ Leertaste</span>
+                    <span class="text-[10px] font-semibold text-emerald-400">(Vorspielen / Stopp)</span>
+                </button>
+                <div class="qwertz-modifier w-[64px] shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-2 text-[10px] font-bold text-slate-500 flex items-center justify-center">Alt Gr</div>
+                <div class="qwertz-modifier w-[64px] shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-2 text-[10px] font-bold text-slate-500 flex items-center justify-center">Menü</div>
+                <div class="qwertz-modifier w-[74px] shrink-0 rounded-xl bg-slate-900/95 border border-slate-800 px-2 py-2 text-[10px] font-bold text-slate-500 flex items-center justify-center">Strg</div>
+            `;
+            wrapper.appendChild(bottomRow);
+
+            const spaceBtn = document.getElementById('qwertz-spacebar-btn');
+            if (spaceBtn) {
+                spaceBtn.addEventListener('click', () => {
+                    if (currentMode === 'rhythm') {
+                        if (isRhythmRunning) stopRhythmMode();
+                        else startRhythmMode();
+                    } else {
+                        if (isDemoPlaying) stopDemoPlayback();
+                        else startDemoPlayback();
+                    }
+                });
+            }
+        }
+
+        function pulseVisualKey(keyChar, cls = 'is-pressed', ms = 145) {
+            const escaped = escapeAttr(keyChar);
+            document.querySelectorAll(`[data-key="${escaped}"], [data-shift-key="${escaped}"]`).forEach(el => {
+                el.classList.add(cls);
+                clearTimeout(el['_t' + cls]);
+                el['_t' + cls] = setTimeout(() => {
+                    el.classList.remove(cls);
+                }, ms);
+            });
+        }
+
+        function scrollTargetKeyIntoView(keyChar) {
+            if (currentInstrument !== 'piano') return;
+            const container = document.getElementById('piano-container');
+            const wrapper = document.getElementById('piano-keys-wrapper');
+            if (!container || !wrapper) return;
+            const escaped = escapeAttr(keyChar);
+            const targetEl = wrapper.querySelector(`[data-key="${escaped}"]`);
+            if (!targetEl) return;
+
+            const containerRect = container.getBoundingClientRect();
+            const keyRect = targetEl.getBoundingClientRect();
+            const margin = 48;
+            if (keyRect.left < containerRect.left + margin || keyRect.right > containerRect.right - margin) {
+                const targetScrollLeft = container.scrollLeft + (keyRect.left - containerRect.left) - (containerRect.width / 2) + (keyRect.width / 2);
+                container.scrollTo({ left: Math.max(0, targetScrollLeft), behavior: 'smooth' });
+            }
+        }
+
+        function updateTargetHighlights() {
+            document.querySelectorAll('.target-glow').forEach(el => {
+                el.classList.remove('target-glow', 'ring-2', 'ring-amber-400', 'bg-amber-300/30');
+            });
+
+            if (currentMode !== 'practice') return;
+
+            const progressBar = document.getElementById('song-progress-bar');
+            const progressText = document.getElementById('song-progress-text');
+            if (parsedSteps.length === 0) {
+                if (progressBar) progressBar.style.width = '0%';
+                if (progressText) progressText.textContent = '0 / 0';
+                return;
+            }
+
+            if (!isDemoPlaying) {
+                while (currentStepIndex < parsedSteps.length && parsedSteps[currentStepIndex].type === 'rest') {
+                    currentStepIndex++;
+                }
+            }
+
+            const pct = parsedSteps.length > 0 ? Math.min(100, Math.round((currentStepIndex / parsedSteps.length) * 100)) : 0;
+            if (progressBar) progressBar.style.width = `${pct}%`;
+
+            if (currentStepIndex >= parsedSteps.length) {
+                document.getElementById('target-key-badge').textContent = '🎉 Fertig!';
+                document.getElementById('target-note-badge').textContent = 'Stück abgeschlossen • Klicke ↺ für Wiederholung';
+                document.getElementById('target-hand-pills').innerHTML = '';
+                if (progressText) progressText.textContent = `${parsedSteps.length} / ${parsedSteps.length}`;
+                renderNotationStrip();
+                return;
+            }
+
+            if (progressText) progressText.textContent = `${currentStepIndex + 1} / ${parsedSteps.length}`;
+
+            const step = parsedSteps[currentStepIndex];
+            const lookup = currentInstrument === 'guitar' ? GUITAR_LOOKUP : PIANO_LOOKUP;
+            const remainingKeys = step.keys.filter(k => !currentChordHitKeys.has(k));
+
+            remainingKeys.forEach((k, idx) => {
+                const escaped = escapeAttr(k);
+                document.querySelectorAll(`[data-key="${escaped}"], [data-shift-key="${escaped}"]`).forEach(el => {
+                    el.classList.add('target-glow', 'ring-2', 'ring-amber-400');
+                });
+                if (idx === 0) scrollTargetKeyIntoView(k);
+            });
+
+            const notesDesc = remainingKeys.map(k => {
+                const info = lookup[k];
+                return info ? `${info.note} (${info.fingerName})` : k;
+            }).join(' + ');
+
+            document.getElementById('target-key-badge').textContent = remainingKeys.join(' + ');
+            document.getElementById('target-note-badge').textContent = notesDesc;
+
+            const pillsEl = document.getElementById('target-hand-pills');
+            if (pillsEl) {
+                pillsEl.innerHTML = remainingKeys.map(k => {
+                    const isLeft = LEFT_HAND_KEYS.has(k);
+                    return isLeft
+                        ? `<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">👈 Links: ${k}</span>`
+                        : `<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">👉 Rechts: ${k}</span>`;
+                }).join('');
+            }
+
+            renderNotationStrip();
+        }
+
+        let notationChips = [];
+        let notationStepsRef = null;
+
+        function stepChipClass(step, idx) {
+            let styleClass = 'bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-600 cursor-pointer';
+            if (idx < currentStepIndex) {
+                styleClass = 'bg-emerald-950/60 text-emerald-400 border-emerald-700/40 hover:border-emerald-500 cursor-pointer';
+            } else if (idx === currentStepIndex && step.type !== 'rest') {
+                styleClass = 'bg-amber-400 text-slate-950 font-extrabold border-amber-300 scale-105 shadow cursor-pointer';
+            }
+            return `mono text-xs px-2 py-1 rounded-lg border transition ${styleClass}`;
+        }
+
+        // Chips werden pro Stück nur einmal aufgebaut; danach werden nur noch Klassen aktualisiert
+        function renderNotationStrip() {
+            const strip = document.getElementById('notation-strip');
+            if (notationStepsRef === parsedSteps && notationChips.length === parsedSteps.length) {
+                parsedSteps.forEach((step, idx) => {
+                    const cls = stepChipClass(step, idx);
+                    if (notationChips[idx].className !== cls) notationChips[idx].className = cls;
+                });
+                const cur = notationChips[currentStepIndex];
+                if (cur) setTimeout(() => cur.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }), 0);
+                return;
+            }
+            strip.innerHTML = '';
+            notationChips = [];
+            notationStepsRef = parsedSteps;
+
+            parsedSteps.forEach((step, idx) => {
+                const chip = document.createElement('span');
+                const label = step.type === 'rest'
+                    ? '–'
+                    : (step.keys.length > 1 ? `[${step.keys.join('+')}]` : step.keys[0]);
+
+                chip.className = stepChipClass(step, idx);
+                chip.textContent = label;
+                notationChips.push(chip);
+                if (step.type !== 'rest') {
+                    chip.title = `Klicken, um direkt zu Schritt ${idx + 1} zu springen`;
+                    chip.addEventListener('click', () => {
+                        const wasPlaying = isDemoPlaying;
+                        stopDemoPlayback();
+                        currentStepIndex = idx;
+                        currentChordHitKeys.clear();
+                        updateTargetHighlights();
+                        if (wasPlaying) startDemoPlayback();
+                    });
+                }
+                strip.appendChild(chip);
+
+                if (idx === currentStepIndex) {
+                    setTimeout(() => {
+                        chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+                    }, 0);
+                }
+            });
+        }
+
+        // =========================================================================
+        // 9. SONG-BIBLIOTHEK & INSTRUMENTEN-UMSCHALTUNG
+        // =========================================================================
+        function populateSongDropdown() {
+            const select = document.getElementById('song-select');
+            const prevVal = select.value || currentSongId;
+            select.innerHTML = '';
+
+            const groups = {
+                'Anfänger': [],
+                'Mittelstufe': [],
+                'Fortgeschritten': [],
+                'Gitarre': [],
+                'Eigene Lieder': []
+            };
+
+            Object.entries(BUILTIN_SONGS).forEach(([id, song]) => {
+                if (song.instrument === 'guitar') {
+                    groups['Gitarre'].push({ id, ...song });
+                } else {
+                    groups[song.category].push({ id, ...song });
+                }
+            });
+
+            Object.entries(customSongs).forEach(([id, song]) => {
+                groups['Eigene Lieder'].push({ id, ...song });
+            });
+
+            Object.entries(groups).forEach(([groupName, items]) => {
+                if (items.length === 0) return;
+                const optGroup = document.createElement('optgroup');
+                optGroup.label = groupName;
+                optGroup.className = 'bg-slate-900 text-slate-300 font-bold';
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.textContent = `${item.title} (${item.bpm} BPM)`;
+                    opt.className = 'bg-slate-950 text-white';
+                    optGroup.appendChild(opt);
+                });
+                select.appendChild(optGroup);
+            });
+
+            if (BUILTIN_SONGS[prevVal] || customSongs[prevVal]) {
+                select.value = prevVal;
+            }
+        }
+
+        function loadSong(songId) {
+            stopDemoPlayback();
+            stopRecPreview();
+            const song = BUILTIN_SONGS[songId] || customSongs[songId];
+            if (!song) return;
+
+            currentSongId = songId;
+            document.getElementById('song-select').value = songId;
+            document.getElementById('delete-custom-song-btn').classList.toggle('hidden', !customSongs[songId]);
+
+            if (song.instrument === 'guitar') {
+                const targetTuning = song.tuning || 'standard';
+                if (currentGuitarTuning !== targetTuning) {
+                    currentGuitarTuning = targetTuning;
+                    document.getElementById('guitar-tuning-select').value = targetTuning;
+                    rebuildGuitarTables();
+                }
+                const wantDist = Boolean(song.distortion);
+                if (distortionEnabled !== wantDist) {
+                    distortionEnabled = wantDist;
+                    updateControlLabels();
+                }
+                if (currentInstrument !== 'guitar') {
+                    switchInstrument('guitar', true);
+                }
+                if (wantDist) {
+                    currentSoundPreset = 'distortion_guitar';
+                    document.getElementById('sound-preset-select').value = 'distortion_guitar';
+                } else if (currentSoundPreset === 'distortion_guitar' || !currentSoundPreset.includes('guitar')) {
+                    currentSoundPreset = 'acoustic_guitar';
+                    document.getElementById('sound-preset-select').value = 'acoustic_guitar';
+                }
+            } else if (!song.instrument && currentInstrument === 'guitar') {
+                switchInstrument('piano', true);
+            } else if (song.instrument === 'piano' && currentInstrument !== 'piano') {
+                switchInstrument('piano', true);
+            }
+
+            currentBpm = song.bpm || 104;
+            currentSubdivision = song.subdivision || 1;
+            document.getElementById('bpm-label').textContent = `${currentBpm} BPM`;
+            document.getElementById('song-title-display').textContent = song.title;
+            document.getElementById('song-badge').textContent = song.category || 'Eigenes Lied';
+
+            parsedSteps = parseNotation(song.notation);
+            currentStepIndex = 0;
+            currentChordHitKeys.clear();
+            updateTargetHighlights();
+        }
+
+        function switchInstrument(inst, keepPreset = false) {
+            currentInstrument = inst;
+            const pianoBtn = document.getElementById('inst-piano-btn');
+            const guitarBtn = document.getElementById('inst-guitar-btn');
+            const guitarBar = document.getElementById('guitar-controls-bar');
+            const pianoCont = document.getElementById('piano-container');
+            const guitarCont = document.getElementById('guitar-container');
+            const viewTitle = document.getElementById('instrument-view-title');
+
+            if (inst === 'piano') {
+                pianoBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition';
+                guitarBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                guitarBar.classList.add('hidden');
+                pianoCont.classList.remove('hidden');
+                guitarCont.classList.add('hidden');
+                viewTitle.textContent = '🎹 5-Oktaven-Klaviatur (C2 bis C7 • 61 Tasten)';
+                if (!keepPreset && currentSoundPreset.includes('guitar')) {
+                    currentSoundPreset = 'piano';
+                    document.getElementById('sound-preset-select').value = 'piano';
+                }
+            } else {
+                guitarBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow transition';
+                pianoBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                guitarBar.classList.remove('hidden');
+                pianoCont.classList.add('hidden');
+                guitarCont.classList.remove('hidden');
+                const layoutTag = currentGuitarLayout === 'tenFinger' ? '10-Finger Easy' : '6-Saiten Reihen';
+                viewTitle.textContent = `🎸 6-Saiten-Gitarre (${layoutTag} • ${GUITAR_TUNINGS[currentGuitarTuning].name})`;
+                if (!keepPreset && !currentSoundPreset.includes('guitar')) {
+                    currentSoundPreset = distortionEnabled ? 'distortion_guitar' : 'acoustic_guitar';
+                    document.getElementById('sound-preset-select').value = currentSoundPreset;
+                }
+            }
+
+            renderGuitarFretboard();
+            renderQwertzMap();
+            updateTargetHighlights();
+        }
+
+        // =========================================================================
+        // 10. INTERAKTIVE EINGABE-LOGIK (TASTATUR, ÜBUNG, RHYTHMUS, RECORDER)
+        // =========================================================================
+        const liveChordWindow = [];
+        function detectChordName(semitones) {
+            const uniquePitchClasses = [...new Set(semitones.map(s => ((s % 12) + 12) % 12))].sort((a, b) => a - b);
+            if (uniquePitchClasses.length < 2) return null;
+            const rootNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'H'];
+            for (const root of uniquePitchClasses) {
+                const intervals = uniquePitchClasses.map(pc => (pc - root + 12) % 12).sort((a, b) => a - b);
+                const sig = intervals.join(',');
+                if (sig === '0,7') return `${rootNames[root]}5 (Powerchord)`;
+                if (sig === '0,4,7') return `${rootNames[root]}-Dur`;
+                if (sig === '0,3,7') return `${rootNames[root]}-Moll`;
+                if (sig === '0,4,7,10') return `${rootNames[root]}7`;
+                if (sig === '0,3,7,10') return `${rootNames[root]}m7`;
+                if (sig === '0,4,7,11') return `${rootNames[root]}maj7`;
+                if (sig === '0,5,7') return `${rootNames[root]}sus4`;
+                if (sig === '0,2,7') return `${rootNames[root]}sus2`;
+            }
+            return null;
+        }
+
+        function resolveChordTargetMatch(pressedKey, targetKeys) {
+            if (targetKeys.includes(pressedKey)) return pressedKey;
+            if (pressedKey.startsWith('⇧')) {
+                const unshifted = pressedKey.slice(1);
+                if (targetKeys.includes(unshifted)) return unshifted;
+            }
+            return null;
+        }
+
+        function handleNoteTrigger(keyChar) {
+            if (isDemoPlaying) {
+                stopDemoPlayback();
+                updateTargetHighlights();
+            }
+            let effectiveKey = keyChar;
+            let audioPlaybackKey = keyChar;
+
+            if (currentMode === 'practice' && currentStepIndex < parsedSteps.length) {
+                const step = parsedSteps[currentStepIndex];
+                if (step && step.type === 'note') {
+                    const matched = resolveChordTargetMatch(keyChar, step.keys);
+                    if (matched) {
+                        effectiveKey = matched;
+                        const kIdx = step.keys.indexOf(matched);
+                        if (kIdx !== -1 && step.audioKeys && step.audioKeys[kIdx]) {
+                            audioPlaybackKey = step.audioKeys[kIdx];
+                        }
+                    }
+                }
+            }
+
+            const voice = { rel: null, pendingRelease: false };
+            const info = playToneForKey(audioPlaybackKey, null, null, voice);
+            if (!info) return null;
+
+            pulseVisualKey(effectiveKey);
+
+            // Live-Monitor im Freien Modus aktualisieren (Oktavversatz berücksichtigt)
+            const shownNote = semitoneToNoteName(info.semitone + octaveShift * 12);
+            const nowPerf = performance.now();
+            while (liveChordWindow.length > 0 && nowPerf - liveChordWindow[0].time > 90) {
+                liveChordWindow.shift();
+            }
+            liveChordWindow.push({ note: shownNote, semitone: info.semitone + octaveShift * 12, key: effectiveKey, time: nowPerf });
+
+            if (liveChordWindow.length >= 2) {
+                const uniqueNotes = [...new Set(liveChordWindow.map(x => x.note))];
+                const uniqueKeys = [...new Set(liveChordWindow.map(x => x.key))];
+                const detected = detectChordName(liveChordWindow.map(x => x.semitone));
+                document.getElementById('free-live-note').textContent = detected
+                    ? `Akkord: ${detected} (${uniqueNotes.join(' + ')})`
+                    : `Mehrklang: ${uniqueNotes.join(' + ')}`;
+                document.getElementById('free-live-key').textContent = `[${uniqueKeys.join('+')}]`;
+            } else {
+                document.getElementById('free-live-note').textContent = `Ton: ${shownNote}`;
+                document.getElementById('free-live-key').textContent = effectiveKey;
+            }
+            document.getElementById('free-live-finger').textContent = info.fingerName;
+
+            // Recorder mitschneiden (mit sauberem Akkord-Fenster & BPM-Pausenraster)
+            if (isRecording) {
+                const nowMs = performance.now();
+                if (recChordBuffer.length === 0) {
+                    if (recLastTime > 0) {
+                        const beatMs = 60000 / currentBpm;
+                        const gapMs = nowMs - recLastTime;
+                        const beatSteps = Math.round(gapMs / beatMs);
+                        if (beatSteps > 1) {
+                            const rests = Math.min(8, beatSteps - 1);
+                            for (let r = 0; r < rests; r++) {
+                                recordedTokens.push('-');
+                                if (recordedTokens.filter(t => t !== '|').length % 4 === 0) {
+                                    recordedTokens.push('|');
+                                }
+                            }
+                        }
+                    }
+                    recChordStartTime = nowMs;
+                    recLastTime = nowMs;
+                }
+                const recKey = currentInstrument === 'guitar' ? mapActiveGuitarKeyToCanonical(effectiveKey) : effectiveKey;
+                if (!recChordBuffer.includes(recKey)) {
+                    recChordBuffer.push(recKey);
+                }
+                clearTimeout(recChordFlushTimer);
+                recChordFlushTimer = setTimeout(() => {
+                    flushRecorderBuffer();
+                }, 115);
+            }
+
+            // Rhythmus-Modus Prüfung
+            if (currentMode === 'rhythm' && isRhythmRunning) {
+                evaluateRhythmHit(effectiveKey);
+                return voice;
+            }
+
+            // Übungs-Modus Schritt-Prüfung
+            if (currentMode === 'practice' && currentStepIndex < parsedSteps.length) {
+                const step = parsedSteps[currentStepIndex];
+                if (step.type === 'note' && !step.keys.includes(effectiveKey)) {
+                    // Falsche Taste: Teil-Akkord verwerfen und kurz rot markieren
+                    pulseVisualKey(effectiveKey, 'is-wrong', 300);
+                    if (currentChordHitKeys.size > 0) {
+                        clearTimeout(chordHitExpiryTimer);
+                        currentChordHitKeys.clear();
+                        updateTargetHighlights();
+                    }
+                } else if (step.type === 'note') {
+                    currentChordHitKeys.add(effectiveKey);
+                    // Teil-Akkorde verfallen nach 1,5 s, sonst bleibt ein "halber" Akkord im Zustand hängen
+                    clearTimeout(chordHitExpiryTimer);
+                    chordHitExpiryTimer = setTimeout(() => {
+                        if (currentChordHitKeys.size > 0) {
+                            currentChordHitKeys.clear();
+                            updateTargetHighlights();
+                        }
+                    }, 1500);
+                    const allHit = step.keys.every(reqKey => currentChordHitKeys.has(reqKey));
+                    if (allHit) {
+                        clearTimeout(chordHitExpiryTimer);
+                        currentChordHitKeys.clear();
+                        currentStepIndex++;
+                        updateTargetHighlights();
+                    } else {
+                        updateTargetHighlights();
+                    }
+                }
+            }
+            return voice;
+        }
+
+        function flushRecorderBuffer() {
+            if (recChordBuffer.length === 0) return;
+            if (recChordBuffer.length === 1) {
+                recordedTokens.push(recChordBuffer[0]);
+            } else {
+                recordedTokens.push(`[${recChordBuffer.join(' ')}]`);
+            }
+            if (recordedTokens.filter(t => t !== '|').length % 4 === 0) {
+                recordedTokens.push('|');
+            }
+            recChordBuffer = [];
+            const out = document.getElementById('recorded-notation-output');
+            if (out) {
+                out.value = recordedTokens.join(' ').replace(/\s+\|\s*$/, '');
+                out.scrollTop = out.scrollHeight;
+            }
+        }
+
+        function stopRecPreview() {
+            isRecPreviewPlaying = false;
+            if (recPreviewClock) { recPreviewClock.stop(); recPreviewClock = null; }
+            const btn = document.getElementById('rec-preview-btn');
+            if (btn) btn.textContent = '▶️ Anhören';
+        }
+
+        function playRecordedPreview() {
+            if (isRecPreviewPlaying) {
+                stopRecPreview();
+                return;
+            }
+            flushRecorderBuffer();
+            const raw = document.getElementById('recorded-notation-output').value.trim();
+            if (!raw) {
+                showToast('⚠️ Noch keine Noten zum Anhören vorhanden!');
+                return;
+            }
+            const steps = parseNotation(raw);
+            if (steps.length === 0) return;
+
+            isRecPreviewPlaying = true;
+            const btn = document.getElementById('rec-preview-btn');
+            if (btn) btn.textContent = '⏹️ Stopp';
+
+            const stepSec = () => (60 / currentBpm) / (currentSubdivision || 1);
+            recPreviewClock = createAudioClock(stepSec, (idx, when) => {
+                if (!isRecPreviewPlaying) return false;
+                if (idx >= steps.length) {
+                    runAtAudioTime(when, stopRecPreview);
+                    return false;
+                }
+                const step = steps[idx];
+                if (step.type === 'note') {
+                    const holdSec = currentInstrument === 'guitar' ? stepSec() * 2.4 : stepSec() * 1.65;
+                    step.keys.forEach((k, kIdx) => {
+                        const aKey = (step.audioKeys && step.audioKeys[kIdx]) ? step.audioKeys[kIdx] : k;
+                        playToneForKey(aKey, holdSec, when);
+                    });
+                    runAtAudioTime(when, () => {
+                        if (isRecPreviewPlaying) step.keys.forEach(k => pulseVisualKey(k));
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // 11. RHYTHMUS-HIGHWAY ENGINE
+        // =========================================================================
+        let isRhythmRunning = false;
+        let rhythmAnimFrame = null;
+        let rhythmStartTime = 0;
+        let rhythmNotes = [];
+        let rhythmScore = 0;
+        let rhythmCombo = 0;
+        let rhythmHitFlash = 0;
+
+        function startRhythmMode() {
+            stopDemoPlayback();
+            isRhythmRunning = true;
+            rhythmScore = 0;
+            rhythmCombo = 0;
+            rhythmHitFlash = 0;
+            rhythmStartTime = performance.now() + 1200;
+            const stepMs = (60000 / currentBpm) / (currentSubdivision || 1);
+
+            rhythmNotes = [];
+            parsedSteps.forEach((step, idx) => {
+                if (step.type === 'note') {
+                    rhythmNotes.push({
+                        time: rhythmStartTime + idx * stepMs,
+                        keys: step.keys,
+                        audioKeys: step.audioKeys || step.keys,
+                        hitKeys: new Set(),
+                        hit: false,
+                        missed: false
+                    });
+                }
+            });
+
+            document.getElementById('rhythm-start-btn').textContent = '⏹️ Run stoppen';
+            document.getElementById('rhythm-feedback').textContent = 'Bereit machen... gleich kommen die Noten!';
+            renderRhythmLoop();
+        }
+
+        function stopRhythmMode() {
+            isRhythmRunning = false;
+            if (rhythmAnimFrame) cancelAnimationFrame(rhythmAnimFrame);
+            document.getElementById('rhythm-start-btn').textContent = '⚡ Rhythmus-Run starten';
+        }
+
+        function evaluateRhythmHit(keyChar) {
+            const now = performance.now();
+            let bestNote = null;
+            let bestDiff = Infinity;
+
+            for (const rn of rhythmNotes) {
+                if (rn.hit || rn.missed) continue;
+                const matched = resolveChordTargetMatch(keyChar, rn.keys);
+                if (!matched) continue;
+                const diff = Math.abs(rn.time - now);
+                if (diff < 220 && diff < bestDiff) {
+                    bestDiff = diff;
+                    bestNote = { rn, matched };
+                }
+            }
+
+            const fb = document.getElementById('rhythm-feedback');
+            if (bestNote) {
+                bestNote.rn.hitKeys.add(bestNote.matched);
+                if (bestNote.rn.keys.every(k => bestNote.rn.hitKeys.has(k))) {
+                    bestNote.rn.hit = true;
+                    rhythmCombo++;
+                    rhythmHitFlash = 1.0;
+                    rhythmHitColor = 'rgba(16, 185, 129, ';
+                    const isPerfect = bestDiff < 95;
+                    rhythmScore += (isPerfect ? 100 : 60) + rhythmCombo * 5;
+                    fb.textContent = isPerfect ? `✨ PERFEKT! (${keyChar})` : `👍 GUT! (${keyChar})`;
+                }
+            } else {
+                rhythmCombo = 0;
+                rhythmHitFlash = 0.85;
+                rhythmHitColor = 'rgba(239, 68, 68, ';
+                fb.textContent = `❌ Zu früh/spät (${keyChar})`;
+            }
+            document.getElementById('rhythm-score-display').textContent = `Punkte: ${rhythmScore} • Combo: ${rhythmCombo}x`;
+        }
+
+        let rhythmHitColor = 'rgba(250, 204, 21, ';
+
+        function renderRhythmLoop() {
+            if (!isRhythmRunning) return;
+            const canvas = document.getElementById('rhythm-canvas');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const targetW = Math.max(1, Math.floor(rect.width * dpr));
+            const targetH = Math.max(1, Math.floor(rect.height * dpr));
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            const logicalW = rect.width;
+            const logicalH = rect.height;
+            const now = performance.now();
+            const hitX = 95;
+            const speed = 0.28;
+
+            ctx.clearRect(0, 0, logicalW, logicalH);
+
+            // Bahnen & Ziellinie
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            for (let lane = 1; lane <= 3; lane++) {
+                const y = (logicalH / 4) * lane;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(logicalW, y);
+                ctx.stroke();
+            }
+
+            if (rhythmHitFlash > 0.02) {
+                ctx.fillStyle = `${rhythmHitColor}${rhythmHitFlash * 0.28})`;
+                ctx.fillRect(hitX - 18, 0, 36, logicalH);
+                rhythmHitFlash *= 0.86;
+            }
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(hitX, 8);
+            ctx.lineTo(hitX, logicalH - 8);
+            ctx.stroke();
+
+            let remaining = 0;
+            rhythmNotes.forEach(rn => {
+                if (!rn.hit && !rn.missed && now - rn.time > 230) {
+                    rn.missed = true;
+                    rhythmCombo = 0;
+                    document.getElementById('rhythm-score-display').textContent = `Punkte: ${rhythmScore} • Combo: 0x`;
+                }
+                if (!rn.hit && !rn.missed) remaining++;
+
+                const x = hitX + (rn.time - now) * speed;
+                if (x < -80 || x > logicalW + 80) return;
+
+                const label = rn.keys.join('+');
+                const y = logicalH / 2 - 20;
+                ctx.fillStyle = rn.hit ? '#10b981' : (rn.missed ? '#ef4444' : '#6366f1');
+                ctx.beginPath();
+                ctx.roundRect(x - 26, y, 52, 40, 10);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 14px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, x, y + 20);
+            });
+            ctx.restore();
+
+            if (remaining === 0) {
+                const hitCount = rhythmNotes.filter(n => n.hit).length;
+                const pct = rhythmNotes.length > 0 ? Math.round((hitCount / rhythmNotes.length) * 100) : 100;
+                stopRhythmMode();
+                showToast(`⚡ Rhythmus-Run beendet! ${rhythmScore} Punkte (${pct}% Treffer)`);
+                return;
+            }
+
+            rhythmAnimFrame = requestAnimationFrame(renderRhythmLoop);
+        }
+
+        // =========================================================================
+        // 12. VORSPIEL-FUNKTION, METRONOM & TASTATUR-EVENTS
+        // =========================================================================
+        function stopDemoPlayback() {
+            isDemoPlaying = false;
+            if (demoClock) { demoClock.stop(); demoClock = null; }
+            const btn = document.getElementById('demo-play-btn');
+            if (btn) {
+                btn.textContent = '▶️ Vorspielen';
+                btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition';
+            }
+        }
+
+        function startDemoPlayback() {
+            if (parsedSteps.length === 0) return;
+            initAudioEngine();
+            if (currentStepIndex >= parsedSteps.length) {
+                currentStepIndex = 0;
+            }
+            isDemoPlaying = true;
+            document.getElementById('demo-play-btn').textContent = '⏹️ Stopp';
+            document.getElementById('demo-play-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition';
+
+            const stepSec = () => (60 / currentBpm) / (currentSubdivision || 1);
+            let schedIdx = currentStepIndex;
+            demoClock = createAudioClock(stepSec, (n, when) => {
+                if (!isDemoPlaying) return false;
+                if (schedIdx >= parsedSteps.length) {
+                    runAtAudioTime(when, () => {
+                        if (!isDemoPlaying) return;
+                        currentStepIndex = parsedSteps.length;
+                        stopDemoPlayback();
+                        updateTargetHighlights();
+                    });
+                    return false;
+                }
+                const i = schedIdx++;
+                const step = parsedSteps[i];
+                if (step.type === 'note') {
+                    const holdSec = currentInstrument === 'guitar' ? stepSec() * 2.5 : stepSec() * 1.75;
+                    step.keys.forEach((k, idx) => {
+                        const aKey = (step.audioKeys && step.audioKeys[idx]) ? step.audioKeys[idx] : k;
+                        playToneForKey(aKey, holdSec, when);
+                    });
+                }
+                // Optik (Highlight/Tastenanimation) erst zum hörbaren Zeitpunkt des Schritts
+                runAtAudioTime(when, () => {
+                    if (!isDemoPlaying) return;
+                    currentStepIndex = i;
+                    if (step.type === 'note') step.keys.forEach(k => pulseVisualKey(k));
+                    updateTargetHighlights();
+                });
+            });
+        }
+
+        function toggleMetronome() {
+            metronomeEnabled = !metronomeEnabled;
+            const btn = document.getElementById('metronome-toggle-btn');
+            if (metronomeEnabled) {
+                btn.className = 'ml-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-cyan-600 text-white transition';
+                if (metronomeClock) metronomeClock.stop();
+                metronomeClock = createAudioClock(() => 60 / currentBpm, (beat, when) => {
+                    if (!metronomeEnabled) return false;
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.frequency.setValueAtTime(beat % 4 === 0 ? 980 : 660, when);
+                    g.gain.setValueAtTime(0.08, when);
+                    g.gain.exponentialRampToValueAtTime(0.001, when + 0.04);
+                    osc.connect(g);
+                    g.connect(masterGain);
+                    osc.start(when);
+                    osc.stop(when + 0.045);
+                });
+            } else {
+                btn.className = 'ml-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+                if (metronomeClock) { metronomeClock.stop(); metronomeClock = null; }
+            }
+        }
+
+        const SHIFT_SYMBOL_TO_DIGIT = {
+            '!': '1', '"': '2', '§': '3', '$': '4', '%': '5', '&': '6',
+            '/': '7', '(': '8', ')': '9', '=': '0', '?': 'ß', '`': '´',
+            ';': ',', ':': '.', '_': '-', '*': '+', "'": '#'
+        };
+
+        function mapBrowserKeyEventToLogicalKey(e) {
+            if (e.code && e.code.startsWith('Digit')) {
+                const digit = e.code.slice(5);
+                if (['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].includes(digit)) {
+                    return e.shiftKey ? `⇧${digit}` : digit;
+                }
+            }
+            if (SHIFT_SYMBOL_TO_DIGIT[e.key]) {
+                return `⇧${SHIFT_SYMBOL_TO_DIGIT[e.key]}`;
+            }
+            const raw = e.key;
+            if (!raw || raw.length !== 1) return null;
+            const upper = upKey(raw);
+            return e.shiftKey ? `⇧${upper}` : upper;
+        }
+
+        function updateControlLabels() {
+            const susBtn = document.getElementById('sustain-toggle-btn');
+            susBtn.textContent = sustainEnabled ? '🦶 Sustain: AN' : '🦶 Sustain: AUS';
+            susBtn.className = sustainEnabled
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 transition'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+
+            const revBtn = document.getElementById('reverb-toggle-btn');
+            revBtn.textContent = reverbEnabled ? '🏛️ Hall: AN' : '🏛️ Hall: AUS';
+            revBtn.className = reverbEnabled
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 transition'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+
+            const distBtn = document.getElementById('distortion-toggle-btn');
+            distBtn.textContent = distortionEnabled ? '🔥 Distortion: AN' : '🔥 Distortion: AUS';
+            distBtn.className = distortionEnabled
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-600 text-white border border-orange-400 shadow transition'
+                : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-orange-500 transition';
+
+            const twoHandBtn = document.getElementById('two-hand-toggle-btn');
+            twoHandBtn.textContent = twoHandMode ? '👐 2-Hand: AN' : '👐 2-Hand: AUS';
+            twoHandBtn.className = twoHandMode
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white border border-indigo-400 shadow transition'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:border-indigo-500 transition';
+
+            document.getElementById('octave-label').textContent = `Okt: ${octaveShift > 0 ? '+' + octaveShift : octaveShift}`;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            stopDemoPlayback();
+            stopRhythmMode();
+            stopRecPreview();
+            if (isRecording && mode !== 'free') {
+                flushRecorderBuffer();
+            }
+
+            ['practice', 'rhythm', 'free'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}-btn`);
+                const panel = document.getElementById(`${m}-panel`);
+                if (m === mode) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow transition';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+                    panel.classList.add('hidden');
+                }
+            });
+
+            if (mode === 'practice') updateTargetHighlights();
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            banner.textContent = msg;
+            banner.classList.remove('opacity-0');
+            banner.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.remove('opacity-100');
+                banner.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function closeImportModal() {
+            document.getElementById('import-modal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 13. INITIALISIERUNG & EVENT-LISTENER
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPianoKeyboard();
+            renderGuitarFretboard();
+            renderQwertzMap();
+            populateSongDropdown();
+            loadSong('haenschen_klein');
+            updateControlLabels();
+
+            // Instrument & Layout & Tuning & Distortion
+            document.getElementById('inst-piano-btn').addEventListener('click', () => switchInstrument('piano'));
+            document.getElementById('inst-guitar-btn').addEventListener('click', () => switchInstrument('guitar'));
+
+            document.getElementById('guitar-layout-select').addEventListener('change', (e) => {
+                currentGuitarLayout = e.target.value;
+                rebuildGuitarTables();
+                renderGuitarFretboard();
+                renderQwertzMap();
+                loadSong(currentSongId);
+                showToast(currentGuitarLayout === 'tenFinger'
+                    ? '🖐️ 10-Finger Easy aktiv: Riffs & Powerchords komplett ohne Shift!'
+                    : '🎼 Klassisches 6-Saiten-Reihenlayout aktiv');
+            });
+
+            document.getElementById('guitar-tuning-select').addEventListener('change', (e) => {
+                currentGuitarTuning = e.target.value;
+                rebuildGuitarTables();
+                renderGuitarFretboard();
+                renderQwertzMap();
+                loadSong(currentSongId);
+                showToast(`🎸 Tuning geändert: ${GUITAR_TUNINGS[currentGuitarTuning].name}`);
+            });
+
+            document.getElementById('distortion-toggle-btn').addEventListener('click', () => {
+                distortionEnabled = !distortionEnabled;
+                if (distortionEnabled) {
+                    currentSoundPreset = 'distortion_guitar';
+                    document.getElementById('sound-preset-select').value = 'distortion_guitar';
+                } else if (currentSoundPreset === 'distortion_guitar') {
+                    currentSoundPreset = 'electric_guitar';
+                    document.getElementById('sound-preset-select').value = 'electric_guitar';
+                }
+                updateControlLabels();
+            });
+
+            document.getElementById('sound-preset-select').addEventListener('change', (e) => {
+                currentSoundPreset = e.target.value;
+                distortionEnabled = currentSoundPreset === 'distortion_guitar';
+                if (currentSoundPreset.includes('guitar') && currentInstrument !== 'guitar') {
+                    switchInstrument('guitar', true);
+                } else if (!currentSoundPreset.includes('guitar') && currentInstrument !== 'piano') {
+                    switchInstrument('piano', true);
+                }
+                updateControlLabels();
+            });
+
+            document.getElementById('sustain-toggle-btn').addEventListener('click', () => {
+                setSustain(!sustainEnabled);
+            });
+
+            document.getElementById('reverb-toggle-btn').addEventListener('click', () => {
+                reverbEnabled = !reverbEnabled;
+                updateReverbMix();
+                updateControlLabels();
+            });
+
+            document.getElementById('oct-down-btn').addEventListener('click', () => {
+                octaveShift = Math.max(-2, octaveShift - 1);
+                updateControlLabels();
+            });
+            document.getElementById('oct-up-btn').addEventListener('click', () => {
+                octaveShift = Math.min(2, octaveShift + 1);
+                updateControlLabels();
+            });
+
+            document.getElementById('sound-test-btn').addEventListener('click', () => {
+                const demoKeys = currentInstrument === 'guitar' ? ['A', 'Q', 'H', 'L'] : ['Y', 'A', 'D', 'G', 'K'];
+                demoKeys.forEach((k, idx) => {
+                    setTimeout(() => handleNoteTrigger(k), idx * 140);
+                });
+            });
+
+            // Modi
+            document.getElementById('mode-practice-btn').addEventListener('click', () => setMode('practice'));
+            document.getElementById('mode-rhythm-btn').addEventListener('click', () => setMode('rhythm'));
+            document.getElementById('mode-free-btn').addEventListener('click', () => setMode('free'));
+
+            // Song-Auswahl & 2-Hand
+            document.getElementById('song-select').addEventListener('change', (e) => loadSong(e.target.value));
+            document.getElementById('delete-custom-song-btn').addEventListener('click', () => {
+                if (!customSongs[currentSongId]) return;
+                delete customSongs[currentSongId];
+                try {
+                    localStorage.setItem('qwertz_studio_custom_songs_v3', JSON.stringify(customSongs));
+                } catch (e) { /* ignore */ }
+                populateSongDropdown();
+                loadSong('haenschen_klein');
+                showToast('🗑️ Eigenes Lied entfernt');
+            });
+
+            document.getElementById('two-hand-toggle-btn').addEventListener('click', () => {
+                twoHandMode = !twoHandMode;
+                updateControlLabels();
+                loadSong(currentSongId);
+                showToast(twoHandMode ? '👐 2-Hand-Verteilung aktiviert' : '☝️ Standard-Handverteilung aktiv');
+            });
+
+            // Tempo & Transport
+            document.getElementById('bpm-down-btn').addEventListener('click', () => {
+                currentBpm = Math.max(40, currentBpm - 4);
+                document.getElementById('bpm-label').textContent = `${currentBpm} BPM`;
+            });
+            document.getElementById('bpm-up-btn').addEventListener('click', () => {
+                currentBpm = Math.min(240, currentBpm + 4);
+                document.getElementById('bpm-label').textContent = `${currentBpm} BPM`;
+            });
+            document.getElementById('metronome-toggle-btn').addEventListener('click', toggleMetronome);
+
+            document.getElementById('demo-play-btn').addEventListener('click', () => {
+                if (isDemoPlaying) stopDemoPlayback();
+                else startDemoPlayback();
+            });
+
+            document.getElementById('reset-song-btn').addEventListener('click', () => {
+                stopDemoPlayback();
+                currentStepIndex = 0;
+                currentChordHitKeys.clear();
+                updateTargetHighlights();
+            });
+
+            // Rhythmus-Run
+            document.getElementById('rhythm-start-btn').addEventListener('click', () => {
+                if (isRhythmRunning) stopRhythmMode();
+                else startRhythmMode();
+            });
+
+            // Recorder
+            function setRecordingState(active) {
+                isRecording = active;
+                const btn = document.getElementById('rec-toggle-btn');
+                if (active) {
+                    const existing = document.getElementById('recorded-notation-output').value.trim();
+                    const cleanedTokens = existing
+                        ? existing.replace(/\|/g, ' ').match(/\[[^\]]+\]|⇧.|[^\s]/g) || []
+                        : [];
+                    recordedTokens = [];
+                    cleanedTokens.forEach(tok => {
+                        recordedTokens.push(tok);
+                        if (recordedTokens.filter(t => t !== '|').length % 4 === 0) {
+                            recordedTokens.push('|');
+                        }
+                    });
+                    recChordBuffer = [];
+                    recLastTime = 0;
+                    btn.textContent = '⏹️ Aufnahme stoppen';
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 shadow animate-pulse transition';
+                } else {
+                    flushRecorderBuffer();
+                    btn.textContent = '⏺️ Aufnahme starten';
+                    btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow transition';
+                }
+            }
+
+            document.getElementById('rec-toggle-btn').addEventListener('click', () => {
+                stopRecPreview();
+                if (!isRecording) {
+                    setRecordingState(true);
+                    showToast('⏺️ Aufnahme läuft – spiele jetzt deine Melodie oder Akkorde!');
+                } else {
+                    setRecordingState(false);
+                    showToast('⏹️ Aufnahme beendet – klicke auf ▶️ Anhören oder 💾 Als Lied speichern');
+                }
+            });
+
+            document.getElementById('rec-preview-btn').addEventListener('click', playRecordedPreview);
+
+            document.getElementById('rec-clear-btn').addEventListener('click', () => {
+                stopRecPreview();
+                if (isRecording) setRecordingState(false);
+                recordedTokens = [];
+                recChordBuffer = [];
+                recLastTime = 0;
+                document.getElementById('recorded-notation-output').value = '';
+                showToast('🧹 Aufnahme geleert');
+            });
+
+            document.getElementById('rec-save-song-btn').addEventListener('click', () => {
+                stopRecPreview();
+                if (isRecording) setRecordingState(false);
+                const raw = document.getElementById('recorded-notation-output').value.trim();
+                if (!raw || parseNotation(raw).length === 0) {
+                    showToast('⚠️ Noch keine gültigen Noten aufgenommen!');
+                    return;
+                }
+                document.getElementById('import-notation-input').value = raw;
+                document.getElementById('import-modal').classList.remove('hidden');
+            });
+
+            // Import Modal
+            document.getElementById('open-import-btn').addEventListener('click', () => {
+                document.getElementById('import-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-import-btn').addEventListener('click', closeImportModal);
+            document.getElementById('cancel-import-btn').addEventListener('click', closeImportModal);
+            document.getElementById('save-import-btn').addEventListener('click', () => {
+                const title = document.getElementById('import-title-input').value.trim() || `Eigenes Stück ${Object.keys(customSongs).length + 1}`;
+                const bpm = Math.min(240, Math.max(40, parseInt(document.getElementById('import-bpm-input').value, 10) || 100));
+                const notation = document.getElementById('import-notation-input').value.trim();
+                const validSteps = parseNotation(notation).filter(s => s.type === 'note');
+                if (!notation || validSteps.length === 0) {
+                    showToast('⚠️ Bitte gültige QWERTZ-Tasten (z. B. A S D F) eingeben!');
+                    return;
+                }
+                const id = `custom_${Date.now()}`;
+                customSongs[id] = {
+                    title,
+                    category: 'Eigene Lieder',
+                    instrument: currentInstrument,
+                    tuning: currentInstrument === 'guitar' ? currentGuitarTuning : undefined,
+                    distortion: currentInstrument === 'guitar' ? distortionEnabled : undefined,
+                    bpm,
+                    notation
+                };
+                try {
+                    localStorage.setItem('qwertz_studio_custom_songs_v3', JSON.stringify(customSongs));
+                } catch (e) {
+                    console.warn('Eigenes Lied konnte nicht gespeichert werden:', e);
+                    showToast('⚠️ Lied konnte nicht dauerhaft gespeichert werden (Speicher voll oder gesperrt)');
+                }
+                populateSongDropdown();
+                loadSong(id);
+                closeImportModal();
+                showToast(`💾 "${title}" gespeichert & geladen!`);
+            });
+
+            // QWERTZ-Karte ein-/ausklappen
+            document.getElementById('toggle-qwertz-map-btn').addEventListener('click', (e) => {
+                const mapWrapper = document.getElementById('qwertz-map-wrapper');
+                const hidden = mapWrapper.classList.toggle('hidden');
+                e.currentTarget.textContent = hidden ? '▸ Einblenden' : '▾ Ausblenden';
+            });
+
+            // Nach einer Dropdown-Auswahl den Fokus freigeben, damit Notentasten wieder spielen
+            document.addEventListener('change', (e) => {
+                if (e.target && e.target.tagName === 'SELECT') e.target.blur();
+            });
+
+            // Globale Tastatursteuerung
+            window.addEventListener('keydown', (e) => {
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+                    return;
+                }
+                if (e.code === 'Space') {
+                    // Fokussierter Button behält sein Standardverhalten; sonst Seitenscrollen auch bei Wiederholung verhindern
+                    if (e.target && e.target.tagName === 'BUTTON') return;
+                    e.preventDefault();
+                }
+                if (e.repeat) return;
+
+                // Sustain-Pedal auf rechter Strg-Taste (Tab bleibt für die Browser-Navigation frei)
+                if (e.code === 'ControlRight') {
+                    e.preventDefault();
+                    setSustain(true); // Pedal gedrückt halten
+                    return;
+                }
+                // Browser-/System-Shortcuts (Strg+R, Alt+Pfeil, Cmd+… usw.) nie als Noten behandeln
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (currentMode === 'rhythm') {
+                        if (isRhythmRunning) stopRhythmMode();
+                        else startRhythmMode();
+                    } else {
+                        if (isDemoPlaying) stopDemoPlayback();
+                        else startDemoPlayback();
+                    }
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    stopDemoPlayback();
+                    stopRhythmMode();
+                    stopRecPreview();
+                    closeImportModal();
+                    return;
+                }
+                if (e.key === 'F1') {
+                    e.preventDefault();
+                    octaveShift = Math.max(-2, octaveShift - 1);
+                    updateControlLabels();
+                    return;
+                }
+                if (e.key === 'F2') {
+                    e.preventDefault();
+                    octaveShift = Math.min(2, octaveShift + 1);
+                    updateControlLabels();
+                    return;
+                }
+
+                const mappedKey = mapBrowserKeyEventToLogicalKey(e);
+                if (mappedKey) {
+                    const lookup = currentInstrument === 'guitar' ? GUITAR_LOOKUP : PIANO_LOOKUP;
+                    if (lookup[mappedKey] || (mappedKey.startsWith('⇧') && lookup[mappedKey.slice(1)])) {
+                        e.preventDefault();
+                        // Pro physischer Taste merken, damit keyup genau diese Stimme beendet
+                        // (unabhängig vom Shift-Zustand beim Loslassen).
+                        if (heldKeyVoices.has(e.code)) noteOff(heldKeyVoices.get(e.code));
+                        const v = handleNoteTrigger(mappedKey);
+                        if (v) heldKeyVoices.set(e.code, v);
+                    }
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'ControlRight') setSustain(false);
+                const v = heldKeyVoices.get(e.code);
+                if (v) {
+                    heldKeyVoices.delete(e.code);
+                    noteOff(v);
+                }
+            });
+            window.addEventListener('blur', () => {
+                heldKeyVoices.forEach(noteOff);
+                heldKeyVoices.clear();
+                setSustain(false);
+            });
+
+            // Live-Shift-Vorschau auf der QWERTZ-Tastaturkarte
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Shift') {
+                    document.querySelectorAll('#qwertz-map-wrapper [data-shift-key], #qwertz-map-wrapper [data-shift-mod-key]').forEach(el => {
+                        el.classList.add('shift-held-mode');
+                    });
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                if (e.key === 'Shift') {
+                    document.querySelectorAll('#qwertz-map-wrapper .shift-held-mode').forEach(el => {
+                        el.classList.remove('shift-held-mode');
+                    });
+                }
+            });
+            window.addEventListener('blur', () => {
+                document.querySelectorAll('#qwertz-map-wrapper .shift-held-mode').forEach(el => {
+                    el.classList.remove('shift-held-mode');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

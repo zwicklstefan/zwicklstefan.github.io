@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stefan Zwickl – Projekte</title>
+<meta name="description" content="Eigene Softwareprojekte von Stefan Zwickl: Netzwerkverwaltung, Netzwerkanzeige, Sicherheitsprüfung und Audio.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23143c4a'/%3E%3Crect x='6' y='9' width='14' height='5' fill='%23f2b84b'/%3E%3Crect x='6' y='18' width='20' height='5' fill='%237fd0c4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#projekte">Zu den Projekten</a>
+
+<header class="top wrap">
+  <a class="name" href="#start">Stefan Zwickl</a>
+  <nav aria-label="Hauptnavigation">
+    <a href="#projekte">Projekte</a>
+    <a href="#arbeitsweise">Arbeitsweise</a>
+    <a href="#kontakt">Kontakt</a>
+    <a href="#impressum">Impressum</a>
+    <a href="#datenschutz">Datenschutz</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro wrap" id="start">
+    <h1>Ich baue Werkzeuge für Netzwerk, Windows und Alltag.</h1>
+    <p class="lead">Fünf eigene Projekte rund um Heimnetz, Windows und Audio. Ich entwickle sie mit KI-Werkzeugen wie Claude Code, Codex und Gemini: Ich lege Ziele, Regeln und Grenzen fest und nehme die Ergebnisse praktisch ab.</p>
+    <ul class="index" aria-label="Projektübersicht">
+      <li><a href="#heimnetz-manager"><b>Heimnetz-Manager</b><span>Geräte im Heimnetz finden, überwachen, erreichen</span></a></li>
+      <li><a href="#netspeed"><b>NetSpeed Overlay</b><span>Netzwerkverkehr sehen und steuern</span></a></li>
+      <li><a href="#projektwaechter"><b>Projektwächter</b><span>Projektordner auf Sicherheitshinweise prüfen</span></a></li>
+      <li><a href="#mikro-dj"><b>Mikro-DJ!</b><span>Musik und Mikrofon gemeinsam in den Sprachchat</span></a></li>
+      <li><a href="#klavier"><b>QWERTZ Studio</b><span>Klavier und Gitarre auf der Tastatur, direkt ausprobierbar</span></a></li>
+    </ul>
+  </section>
+
+  <div id="projekte">
+    <article class="project main-project" id="heimnetz-manager">
+      <div class="wrap">
+        <div class="head">
+          <h2>Heimnetz-Manager</h2>
+          <p class="tech">Python, PySide6, Windows 11</p>
+        </div>
+        <div class="cols">
+          <div class="text">
+            <p class="problem">Welche Geräte hängen in meinem Netzwerk, sind sie erreichbar, und wie greife ich schnell auf sie zu?</p>
+            <p>Die Windows-Anwendung führt ein Inventar aller gefundenen Geräte, überwacht ihre Erreichbarkeit und öffnet Weboberfläche, Remotedesktop oder Freigaben direkt aus der Liste. Dazu kommen ein Messenger für das lokale Netz, Dateiübertragung mit Fortsetzung nach Abbruch und Fernhilfe.</p>
+            <h3>Worauf es mir ankam</h3>
+            <ul>
+              <li>Ein gefundenes Gerät gilt nie automatisch als vertrauenswürdig. Kopplung braucht eine ausdrückliche Zustimmung.</li>
+              <li>Den Bildschirm zu sehen erlaubt noch kein Steuern. Dafür gibt es eine eigene Freigabe.</li>
+              <li>2.435 automatisierte Tests liefen in einem vollständigen Testlauf am 15. Dezember 2026 fehlerfrei durch.</li>
+            </ul>
+            <p class="status"><b>Stand:</b> Version 0.30.9 als interner Testkandidat. Die praktische Abnahme steht noch aus.</p>
+          </div>
+          <figure>
+            <a href="img/heimnetz-manager-geraete.png" data-shot><img src="img/heimnetz-manager-geraete.png" width="850" height="650" loading="lazy" alt="Geräteliste des Heimnetz-Managers mit geöffneten Details eines Testgeräts"></a>
+            <figcaption>Geräteliste mit Details</figcaption>
+          </figure>
+        </div>
+        <ul class="shots">
+            <li><a href="img/heimnetz-manager-uebersicht.png" data-shot><img src="img/heimnetz-manager-uebersicht.png" width="850" height="650" loading="lazy" alt=""><span>Betriebsübersicht aller Dienste</span></a></li>
+            <li><a href="img/heimnetz-manager-ueberwachung.png" data-shot><img src="img/heimnetz-manager-ueberwachung.png" width="850" height="650" loading="lazy" alt=""><span>Automatische Geräteüberwachung</span></a></li>
+            <li><a href="img/heimnetz-manager-messungen.png" data-shot><img src="img/heimnetz-manager-messungen.png" width="850" height="650" loading="lazy" alt=""><span>Gezielte Netzwerkmessungen</span></a></li>
+            <li><a href="img/heimnetz-manager-gruppenchat.png" data-shot><img src="img/heimnetz-manager-gruppenchat.png" width="1150" height="650" loading="lazy" alt=""><span>Gruppenchat im Heimnetz</span></a></li>
+            <li><a href="img/heimnetz-manager-nas.png" data-shot><img src="img/heimnetz-manager-nas.png" width="1000" height="700" loading="lazy" alt=""><span>NAS-Freigaben als Laufwerke verbinden</span></a></li>
+            <li><a href="img/heimnetz-manager-kommunikation.png" data-shot><img src="img/heimnetz-manager-kommunikation.png" width="850" height="650" loading="lazy" alt=""><span>Chatprofil einrichten</span></a></li>
+            <li><a href="img/heimnetz-manager-logs.png" data-shot><img src="img/heimnetz-manager-logs.png" width="850" height="650" loading="lazy" alt=""><span>Protokolle filtern und exportieren</span></a></li>
+        </ul>
+        <p class="note">Alle Aufnahmen zeigen Testdaten und stammen aus früheren Entwicklungsversionen.</p>
+      </div>
+    </article>
+
+    <article class="project" id="netspeed">
+      <div class="wrap">
+        <div class="head">
+          <h2>NetSpeed Overlay</h2>
+          <p class="tech">C#, .NET 10, WinForms, Windows 11</p>
+        </div>
+        <div class="cols flip">
+          <div class="text">
+            <p class="problem">Das Internet ist langsam. Welches Programm ist schuld?</p>
+            <p>Eine kleine Anzeige auf der Taskleiste zeigt Upload und Download live. In der Übersicht steht, welches Programm wie viel Verkehr verursacht. Einzelne Programme lassen sich per Häkchen sperren. Ein Lasttest misst, wie stark der Ping unter Download und Upload leidet.</p>
+            <h3>Worauf es mir ankam</h3>
+            <ul>
+              <li>Die Anzeige läuft ohne Administratorrechte. Nur wer mehr will, startet bewusst den Helfer mit erhöhten Rechten.</li>
+              <li>Jede dauerhafte Einstellung merkt sich ihren Originalwert und lässt sich zurücknehmen.</li>
+              <li>Keine Telemetrie.</li>
+            </ul>
+            <p class="status"><b>Stand:</b> Version 0.7.7, in laufender Entwicklung.</p>
+          </div>
+          <figure>
+            <a href="img/netspeed-live-verkehr.png" data-shot><img src="img/netspeed-live-verkehr.png" width="902" height="712" loading="lazy" alt="Live-Verkehr in NetSpeed Overlay: Liste der Programme mit Download, Upload und Häkchen zum Sperren"></a>
+            <figcaption>Live-Verkehr je Programm, mit Häkchen zum Sperren</figcaption>
+          </figure>
+        </div>
+        <ul class="shots">
+            <li class="small"><a href="img/netspeed-anzeige.png" data-shot><img src="img/netspeed-anzeige.png" width="191" height="127" loading="lazy" alt=""><span>Anzeige auf der Taskleiste</span></a></li>
+            <li class="small"><a href="img/netspeed-programme-tooltip.png" data-shot><img src="img/netspeed-programme-tooltip.png" width="322" height="238" loading="lazy" alt=""><span>Aktivste Programme beim Darüberfahren</span></a></li>
+            <li><a href="img/netspeed-ping-diagnose.png" data-shot><img src="img/netspeed-ping-diagnose.png" width="902" height="979" loading="lazy" alt=""><span>Ping-Diagnose in vier Schritten</span></a></li>
+            <li><a href="img/netspeed-netzwerkdetails.png" data-shot><img src="img/netspeed-netzwerkdetails.png" width="622" height="652" loading="lazy" alt=""><span>Netzwerkdetails und Treiberwerte</span></a></li>
+            <li><a href="img/netspeed-freigaben.png" data-shot><img src="img/netspeed-freigaben.png" width="642" height="812" loading="lazy" alt=""><span>Was Administratorrechte braucht und was nicht</span></a></li>
+        </ul>
+        <p class="note">Aufnahmen aus Version 0.7.7. Private Angaben sind geschwärzt.</p>
+      </div>
+    </article>
+
+    <article class="project" id="projektwaechter">
+      <div class="wrap">
+        <div class="head">
+          <h2>Projektwächter</h2>
+          <p class="tech">Python, PySide6, Windows</p>
+        </div>
+        <div class="cols">
+          <div class="text">
+            <p class="problem">Liegt in diesem Projektordner etwas, das nicht weitergegeben werden sollte?</p>
+            <p>Das Programm prüft einen Ordner oder eine ZIP-Datei auf Hinweise wie Passwörter im Code, Schlüsseldateien oder angeforderte Administratorrechte. Eigene Ansichten zeigen Prüfumfang, Lizenzen und Datenschutzhinweise.</p>
+            <h3>Worauf es mir ankam</h3>
+            <ul>
+              <li>Es wird nur gelesen. Geprüfter Code wird nie ausgeführt, der Prüfkern greift nicht auf das Netzwerk zu.</li>
+              <li>Eine unvollständige Prüfung wird als unvollständig gemeldet und nie als bestanden.</li>
+            </ul>
+            <p class="status"><b>Stand:</b> Version 0.1.7. Liefert Hinweise, keine Sicherheitsgarantie. Der Abgleich mit bekannten Schwachstellen arbeitet bisher nur mit Demodaten.</p>
+          </div>
+          <figure>
+            <a href="img/projektwaechter-release.png" data-shot><img src="img/projektwaechter-release.png" width="1000" height="720" loading="lazy" alt="Release-Übersicht im Projektwächter mit Prüfpunkten in Rot, Gelb und Grau"></a>
+            <figcaption>Release-Übersicht mit offenen Prüfpunkten</figcaption>
+          </figure>
+        </div>
+        <ul class="shots">
+            <li><a href="img/projektwaechter-funde.png" data-shot><img src="img/projektwaechter-funde.png" width="1000" height="720" loading="lazy" alt=""><span>Sicherheitsfunde, Dateinamen maskiert</span></a></li>
+            <li><a href="img/projektwaechter-pruefumfang.png" data-shot><img src="img/projektwaechter-pruefumfang.png" width="1000" height="720" loading="lazy" alt=""><span>Prüfumfang: was geprüft wurde und was nicht</span></a></li>
+            <li><a href="img/projektwaechter-datenschutz.png" data-shot><img src="img/projektwaechter-datenschutz.png" width="1000" height="720" loading="lazy" alt=""><span>Datenschutz und Zugriff</span></a></li>
+            <li><a href="img/projektwaechter-lizenzen.png" data-shot><img src="img/projektwaechter-lizenzen.png" width="1000" height="720" loading="lazy" alt=""><span>Lizenzen und Nachweise</span></a></li>
+        </ul>
+        <p class="note">Prüfung des mitgelieferten Demoprojekts.</p>
+      </div>
+    </article>
+
+    <article class="project" id="mikro-dj">
+      <div class="wrap">
+        <div class="head">
+          <h2>Mikro-DJ!</h2>
+          <p class="tech">C#, WinForms, Voicemeeter, Windows 10/11</p>
+        </div>
+        <div class="cols flip">
+          <div class="text">
+            <p class="problem">Wie hören Freunde im Sprachchat meine Musik und mich gleichzeitig, ohne dass jemand Audiotechnik studieren muss?</p>
+            <p>Mikro-DJ! steuert das Mischpult-Programm Voicemeeter im Hintergrund und führt Schritt für Schritt durch die Einrichtung. Auf Wunsch wird die Musik leiser, sobald man selbst spricht. Kleine Anzeigen auf der Taskleiste zeigen Pegel und Status.</p>
+            <h3>Worauf es mir ankam</h3>
+            <ul>
+              <li>Vor jeder Einrichtung wird der alte Zustand gesichert und bei Fehlern zurückgesetzt.</li>
+              <li>Angezeigt wird, was tatsächlich eingestellt ist, und nicht, was eingestellt sein sollte.</li>
+            </ul>
+            <p class="status"><b>Stand:</b> Version 2.3.4 als Testversion. Bisher nur mit Discord getestet.</p>
+          </div>
+          <figure>
+            <a href="img/mikro-dj-cockpit.png" data-shot><img src="img/mikro-dj-cockpit.png" width="642" height="800" loading="lazy" alt="Hauptfenster von Mikro-DJ mit Schaltern für Mikrofon und Musik, Pegelanzeige und Lautstärkereglern"></a>
+            <figcaption>Hauptfenster, Ansicht „Compact Cockpit“</figcaption>
+          </figure>
+        </div>
+        <ul class="shots">
+            <li><a href="img/mikro-dj-hell.png" data-shot><img src="img/mikro-dj-hell.png" width="642" height="800" loading="lazy" alt=""><span>Ansicht „Guided Fluent“</span></a></li>
+            <li><a href="img/mikro-dj-studio.png" data-shot><img src="img/mikro-dj-studio.png" width="642" height="800" loading="lazy" alt=""><span>Ansicht „Studio Mix“</span></a></li>
+            <li><a href="img/mikro-dj-farbschema.png" data-shot><img src="img/mikro-dj-farbschema.png" width="620" height="660" loading="lazy" alt=""><span>„Studio Mix“ in anderer Farbe</span></a></li>
+            <li><a href="img/mikro-dj-widgets.png" data-shot><img src="img/mikro-dj-widgets.png" width="480" height="264" loading="lazy" alt=""><span>Kleine Anzeigen für die Taskleiste</span></a></li>
+            <li><a href="img/mikro-dj-widget-einstellungen.png" data-shot><img src="img/mikro-dj-widget-einstellungen.png" width="546" height="589" loading="lazy" alt=""><span>Anzeigen einzeln anpassen</span></a></li>
+            <li><a href="img/mikro-dj-einrichtung.png" data-shot><img src="img/mikro-dj-einrichtung.png" width="1048" height="890" loading="lazy" alt=""><span>Regler, Absenkung und Tastenkürzel</span></a></li>
+            <li><a href="img/mikro-dj-sprachchat-hilfe.png" data-shot><img src="img/mikro-dj-sprachchat-hilfe.png" width="842" height="720" loading="lazy" alt=""><span>Hilfe zu den Sprachchat-Einstellungen</span></a></li>
+            <li><a href="img/mikro-dj-stereomixer.png" data-shot><img src="img/mikro-dj-stereomixer.png" width="726" height="639" loading="lazy" alt=""><span>StereoMixer: zwei Quellen auf links und rechts</span></a></li>
+            <li><a href="img/mikro-dj-equalizer.png" data-shot><img src="img/mikro-dj-equalizer.png" width="726" height="639" loading="lazy" alt=""><span>StereoMixer: Equalizer</span></a></li>
+        </ul>
+        <p class="note">Testaufnahmen aus den Versionen 2.2.1 bis 2.3.4.</p>
+      </div>
+    </article>
+
+    <article class="project" id="klavier">
+      <div class="wrap">
+        <div class="head">
+          <h2>QWERTZ Studio</h2>
+          <p class="tech">HTML, JavaScript, läuft im Browser</p>
+        </div>
+        <div class="cols">
+          <div class="text">
+            <p class="problem">Kann man auf einer normalen Tastatur Klavier spielen?</p>
+            <p>Ja, über fünf Oktaven und mit mehreren Tönen gleichzeitig. Dazu gibt es Gitarre, verschiedene Klänge, einen Übungsmodus, eine Rhythmusansicht und Aufnahme. Am besten mit Tastatur und Kopfhörern.</p>
+            <p><a class="button" href="klavier/index.html">Klavier im Browser spielen</a></p>
+            <p class="status"><b>Stand:</b> Experiment, mit Google Gemini erstellt. Es enthält noch Fehler. Die Demo hat eine verkleinerte Liederauswahl.</p>
+          </div>
+          <figure>
+            <a class="keys" href="klavier/index.html" aria-label="Klavier im Browser spielen">
+              <span>A</span><span>S</span><span>D</span><span>F</span><span>G</span><span>H</span><span>J</span>
+            </a>
+          </figure>
+        </div>
+        <ul class="shots two">
+            <li><a href="img/klavier.png" data-shot><img src="img/klavier.png" width="1163" height="1204" loading="lazy" alt=""><span>Klavier im Übungsmodus</span></a></li>
+            <li><a href="img/gitarre.png" data-shot><img src="img/gitarre.png" width="1166" height="1131" loading="lazy" alt=""><span>Gitarre mit Griffbrett auf der Tastatur</span></a></li>
+        </ul>
+        <p class="note">Aufnahmen aus dem Browser.</p>
+      </div>
+    </article>
+  </div>
+
+  <section class="method" id="arbeitsweise">
+    <div class="wrap">
+      <h2>Wie ich arbeite</h2>
+      <div class="points">
+        <div><h3>KI mit klaren Regeln</h3><p>Jedes Projekt hat ein schriftliches Regelwerk für die KI-Werkzeuge: was sie dürfen, was sie nie dürfen und wann sie nachfragen müssen.</p></div>
+        <div><h3>Geprüft ist nur, was geprüft wurde</h3><p>Offene Tests bleiben als offen gekennzeichnet. Deshalb steht auch auf dieser Seite bei jedem Projekt der tatsächliche Stand.</p></div>
+        <div><h3>Zurück muss immer gehen</h3><p>Programme, die am System etwas verändern, sichern vorher den alten Zustand und können ihn wiederherstellen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact wrap" id="kontakt">
+    <h2>Kontakt</h2>
+    <p>Ich zeige die Projekte gerne im persönlichen Gespräch.</p>
+    <p><a class="mail" href="mailto:zwickl.stefan@gmail.com">zwickl.stefan@gmail.com</a></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <section id="impressum">
+    <h2>Impressum</h2>
+    <p>Offenlegung gemäß § 25 Mediengesetz</p>
+    <p>Medieninhaber: Stefan Zwickl, Neusiedl am See</p>
+    <p>Private Website zur Vorstellung eigener Softwareprojekte.</p>
+  </section>
+  <section id="datenschutz">
+    <h2>Datenschutz</h2>
+    <p>Verantwortlich ist Stefan Zwickl, erreichbar unter <a href="mailto:zwickl.stefan@gmail.com">zwickl.stefan@gmail.com</a>. Diese Seite verwendet keine Cookies, keine Besucherstatistik und lädt keine Inhalte von anderen Anbietern.</p>
+    <p>Die Seite wird über GitHub Pages bereitgestellt, einen Dienst von GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, USA. Beim Aufruf erfasst und speichert GitHub deine IP-Adresse aus Sicherheitsgründen. Rechtsgrundlage ist das berechtigte Interesse an einem sicheren und zuverlässigen Betrieb der Seite (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übertragen werden. GitHub ist nach eigenen Angaben nach dem EU-U.S. Data Privacy Framework zertifiziert. Näheres, auch zur Speicherdauer, steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+    <p>Wenn du in der Klavier-Demo eigene Noten speicherst, bleiben sie nur in deinem Browser. Du kannst sie dort jederzeit löschen.</p>
+    <p>Wenn du mir eine E-Mail schreibst, verwende ich deine Angaben nur, um dir zu antworten.</p>
+    <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Widerspruch. Beschwerden nimmt die österreichische <a href="https://www.dsb.gv.at/">Datenschutzbehörde</a> entgegen.</p>
+  </section>
+  <p>© 2026 Stefan Zwickl</p>
+  <p>Klavier-Demo: Noten „Kanon in D“ nach Jim Paterson, mfiles.co.uk, via Mutopia (<a href="https://creativecommons.org/licenses/by/3.0/deed.de">CC BY 3.0</a>), für die Tastatur bearbeitet.</p>
+  <p>Schriften der Klavier-Demo: Inter (<a href="klavier/assets/fonts/Inter-LICENSE.txt">Lizenz</a>) und JetBrains Mono (<a href="klavier/assets/fonts/JetBrainsMono-LICENSE.txt">Lizenz</a>), beide SIL Open Font License 1.1.</p>
+</footer>
+
+<dialog id="viewer" aria-label="Screenshot">
+  <img alt="">
+  <div class="bar"><p></p><button type="button" data-step="-1">Zurück</button><button type="button" data-step="1">Weiter</button><button type="button" data-close>Schließen</button></div>
+</dialog>
+<script src="galerie.js"></script>
+</body>
+</html>
